@@ -39,6 +39,133 @@
       perspective-origin: 82% 44%;
     }
 
+    /* ওপরের লাইটিং প্রভাব */
+    .top-lighting {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 135px;
+      background:
+        radial-gradient(ellipse at 50% 0%, rgba(255, 250, 220, 0.52) 0%, rgba(255, 224, 130, 0.18) 45%, transparent 78%),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.22), transparent);
+      pointer-events: none;
+      z-index: 8;
+    }
+
+    /* ওপরের লাইটিংয়ের নিচে ছোট গ্রে-কালার স্ক্রিনে সার্কেল ছবি + ডান পাশে নাম */
+    .profile-header-box {
+      position: absolute;
+      top: 52px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 13px 6px 7px;
+      background: rgba(100, 116, 139, 0.76);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      border-radius: 999px;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.28);
+      backdrop-filter: blur(5px);
+      overflow: hidden;
+      z-index: 15;
+    }
+
+    /* সাদা ফ্লাশ ওভারলে */
+    .white-flash-overlay {
+      position: absolute;
+      inset: 0;
+      background: #ffffff;
+      opacity: 0;
+      pointer-events: none;
+      border-radius: inherit;
+    }
+
+    .profile-header-box.animate-badge .white-flash-overlay {
+      animation: whiteFlashSweep 0.65s ease-out 0.35s forwards;
+    }
+
+    @keyframes whiteFlashSweep {
+      0% {
+        opacity: 0;
+      }
+      35% {
+        opacity: 0.92;
+      }
+      100% {
+        opacity: 0;
+      }
+    }
+
+    /* ছোট সার্কেল ছবির কন্টেইনার */
+    .avatar-circle {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      overflow: hidden;
+      border: 2px solid #f8fafc;
+      background: #cbd5e1;
+      flex-shrink: 0;
+      transform: scale(0);
+      opacity: 0;
+    }
+
+    .avatar-circle img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    /* প্রথমে পপ-আপ হয়ে ছবি আসবে */
+    .profile-header-box.animate-badge .avatar-circle {
+      animation: avatarPopUp 0.38s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    @keyframes avatarPopUp {
+      0% {
+        transform: scale(0.15);
+        opacity: 0;
+      }
+      75% {
+        transform: scale(1.12);
+        opacity: 1;
+      }
+      100% {
+        transform: scale(1);
+        opacity: 1;
+      }
+    }
+
+    /* ছবির ডান পাশে নাম: saroar alam / saboj */
+    .profile-name-text {
+      color: #f8fafc;
+      font-size: clamp(11px, 1.55vh, 13.5px);
+      font-weight: 700;
+      letter-spacing: -0.2px;
+      white-space: nowrap;
+      opacity: 0;
+      transform: translateX(-8px);
+      text-shadow: 0 1px 2px rgba(15, 23, 42, 0.45);
+    }
+
+    /* ছবি আসার 0.2s পর ডান পাশে নাম আসবে */
+    .profile-header-box.animate-badge .profile-name-text {
+      animation: nameSlideIn 0.35s ease-out 0.2s forwards;
+    }
+
+    @keyframes nameSlideIn {
+      0% {
+        opacity: 0;
+        transform: translateX(-8px);
+      }
+      100% {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+
     /* দেয়ালের কোণের সাথে মেশানো ৩ডি এরিয়া */
     .wall-code-viewport {
       position: absolute;
@@ -81,7 +208,6 @@
       transition: opacity 0.25s ease, filter 0.25s ease, border-color 0.25s ease;
     }
 
-    /* লাইনে টাইপিং শুরু হলে বা শেষ হলে বাম পাশের কালার দাগের শেডিং উজ্জ্বল হবে */
     .lyric-line.is-typing,
     .lyric-line.is-done {
       opacity: 1;
@@ -89,7 +215,6 @@
       text-shadow: 0 0 1px rgba(15, 23, 42, 0.25);
     }
 
-    /* প্রতি লাইনের বাম পাশের খাড়া দাগের আলাদা কালার শেড */
     .bar-green  { --bar-color: #16a34a; }
     .bar-blue   { --bar-color: #0284c7; }
     .bar-red    { --bar-color: #dc2626; }
@@ -98,20 +223,17 @@
     .bar-teal   { --bar-color: #0d9488; }
     .bar-gold   { --bar-color: #ca8a04; }
 
-    /* এখনো টাইপ না হওয়া অংশ: হালকা শেড */
     .untyped {
       opacity: 0.35;
       filter: saturate(0.8);
     }
 
-    /* টাইপ হয়ে যাওয়া অংশ: উজ্জ্বল শেড কালার */
     .typed {
       opacity: 1;
       filter: saturate(1.2);
       text-shadow: 0 0 1px rgba(15, 23, 42, 0.28);
     }
 
-    /* প্রতিটি শব্দের আলাদা শেড কালার */
     .sh-blue   { color: #0369a1; }
     .sh-green  { color: #15803d; }
     .sh-amber  { color: #b45309; }
@@ -121,7 +243,6 @@
     .sh-gold   { color: #ca8a04; }
     .sh-slate  { color: #1e293b; }
 
-    /* শুধুমাত্র সক্রিয় লাইনে থাকা ব্লিংকিং কার্সর */
     .cursor {
       display: inline-block;
       width: 2.5px;
@@ -175,6 +296,21 @@
 <body>
 
   <div class="stage" id="stage">
+    <div class="top-lighting"></div>
+
+    <!-- ওপরের লাইটিংয়ের নিচে গ্রে-কালার স্ক্রিনে সার্কেল ছবি ও ডান পাশে নাম -->
+    <div class="profile-header-box" id="profileHeaderBox">
+      <div class="avatar-circle">
+        <img
+          src="saroar01.png"
+          alt="saroar alam / saboj"
+          onerror="this.onerror=null; this.src='saroar01.jpg';"
+        />
+      </div>
+      <div class="profile-name-text">saroar alam / saboj</div>
+      <div class="white-flash-overlay"></div>
+    </div>
+
     <div class="wall-code-viewport" id="viewport">
       <div class="lyrics-track" id="lyricsTrack"></div>
     </div>
@@ -187,7 +323,6 @@
   <audio id="bgSong" src="hasanaudio.mp3" preload="auto"></audio>
 
   <script>
-    // টাইপিং স্পিড আরও ৫% বাড়ানো হয়েছে (1.0 * 1.05 = 1.05)
     const TYPING_SPEED_MULTIPLIER = 1.05;
 
     const barPalette = [
@@ -413,13 +548,20 @@
       ]
     ];
 
-    const START_LINE_INDEX = 4;  // 1 নম্বর লাইন: "Ore lal bondhu neel bondhu"
-    const END_LINE_INDEX = 19;   // 16 নম্বর লাইন: "Mor pashe thakbi re."
+    const START_LINE_INDEX = 4;
+    const END_LINE_INDEX = 19;
 
     const trackEl = document.getElementById("lyricsTrack");
     const viewportEl = document.getElementById("viewport");
     const songEl = document.getElementById("bgSong");
     const playPauseBtn = document.getElementById("playPauseBtn");
+    const profileHeaderBox = document.getElementById("profileHeaderBox");
+
+    function triggerProfileBadgeAnimation() {
+      profileHeaderBox.classList.remove("animate-badge");
+      void profileHeaderBox.offsetWidth;
+      profileHeaderBox.classList.add("animate-badge");
+    }
 
     const lineObjects = lyricLinesData.map((tokens, idx) => {
       const barCls = barPalette[idx % barPalette.length];
@@ -503,6 +645,7 @@
     });
 
     let rafId = null;
+    let hasPlayedBadgeOnce = false;
 
     function syncWithAudio() {
       const duration = songEl.duration && isFinite(songEl.duration) ? songEl.duration : 41.5;
@@ -550,10 +693,15 @@
     function togglePlayPause() {
       if (songEl.ended) {
         songEl.currentTime = 0;
+        hasPlayedBadgeOnce = false;
       }
       if (songEl.paused) {
         songEl.play().then(() => {
           playPauseBtn.textContent = "❚❚ Pause";
+          if (!hasPlayedBadgeOnce || songEl.currentTime < 0.5) {
+            hasPlayedBadgeOnce = true;
+            triggerProfileBadgeAnimation();
+          }
           cancelAnimationFrame(rafId);
           rafId = requestAnimationFrame(syncWithAudio);
         }).catch(() => {});
