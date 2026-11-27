@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Hasan Wall Typewriter Lyric Animation</title>
-  <!-- কোডিং / JavaScript মনোপেস ফন্ট -->
+  <!-- JavaScript / Code Monospace Font -->
   <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@600;700&display=swap" rel="stylesheet">
   <style>
     * {
@@ -41,6 +41,7 @@
 
     /* দেয়ালের কোণের সাথে মেশানো ৩ডি এরিয়া */
     .wall-code-viewport {
+      position: relative;
       position: absolute;
       left: 0.25in;
       top: 1in;
@@ -59,41 +60,46 @@
       position: relative;
       display: flex;
       flex-direction: column;
-      gap: 22px;
-      padding-top: 18px;
-      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+      gap: 11px;
+      transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    /* বাম পাশের খাড়া ছোট ছোট সবুজ ইনডেন্ট লাইন (প্রতিটি স্তবকের জন্য) */
-    .stanza {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      padding-left: 14px;
-      border-left: 4px solid #16a34a;
-    }
-
-    /* কোনো লাইন ভাঙবে না (Single Line Only) */
+    /* প্রতিটি লাইনের বাম পাশে আলাদা ছোট খাড়া সবুজ কালির দাগ */
     .lyric-line {
       white-space: nowrap;
-      font-size: clamp(13.5px, 2.05vh, 19px);
+      font-size: clamp(13px, 2vh, 18.5px);
       font-weight: 700;
-      line-height: 1.45;
+      line-height: 1.42;
       letter-spacing: -0.4px;
+      padding-left: 12px;
+      border-left: 4px solid #16a34a;
+      border-radius: 1px;
     }
 
-    /* টাইপ হওয়ার আগের হালকা/ডিম রঙ */
+    /* এখনো টাইপ না হওয়া অংশ: হালকা শেড */
     .untyped {
-      color: rgba(30, 41, 59, 0.36);
+      opacity: 0.34;
+      filter: saturate(0.75);
     }
 
-    /* টাইপ হয়ে যাওয়ার পর উজ্জ্বল রঙ (বোল্ড গাঢ় কালো ও কোড শেড) */
+    /* টাইপ হয়ে যাওয়া অংশ: উজ্জ্বল শেড কালার */
     .typed {
-      color: #0f172a;
-      text-shadow: 0 0 1px rgba(15, 23, 42, 0.35);
+      opacity: 1;
+      filter: saturate(1.15);
+      text-shadow: 0 0 1px rgba(15, 23, 42, 0.28);
     }
 
-    /* শুধুমাত্র সক্রিয় লাইনে থাকা সিঙ্গেল ব্লিংকিং কার্সর */
+    /* বিভিন্ন শব্দের শেড কালার */
+    .sh-blue   { color: #0369a1; }
+    .sh-green  { color: #15803d; }
+    .sh-amber  { color: #b45309; }
+    .sh-purple { color: #7e22ce; }
+    .sh-red    { color: #b91c1c; }
+    .sh-teal   { color: #0f766e; }
+    .sh-gold   { color: #ca8a04; }
+    .sh-slate  { color: #1e293b; }
+
+    /* শুধুমাত্র সক্রিয় লাইনে থাকা ব্লিংকিং কার্সর */
     .cursor {
       display: inline-block;
       width: 2.5px;
@@ -109,13 +115,13 @@
       50%, 100% { opacity: 0; }
     }
 
-    /* প্রথম ক্লিকে গান চালু করার ছোট হিন্ট (অটো-প্লে ব্লক হলে) */
+    /* প্রথম ক্লিকে গান চালু করার হিন্ট */
     .play-hint {
       position: absolute;
       bottom: 18px;
       left: 50%;
       transform: translateX(-50%);
-      background: rgba(15, 23, 42, 0.75);
+      background: rgba(15, 23, 42, 0.78);
       color: #facc15;
       font-size: 12px;
       padding: 6px 14px;
@@ -135,36 +141,103 @@
     <div class="wall-code-viewport" id="viewport">
       <div class="lyrics-track" id="lyricsTrack"></div>
     </div>
-    <div class="play-hint" id="playHint">Tap anywhere to start song &amp; typing</div>
+    <div class="play-hint" id="playHint">Tap anywhere to start hasanaudio.mp3</div>
   </div>
 
-  <!-- আপনার গানের অডিও ফাইলটির নাম song.mp3 দিন -->
-  <audio id="bgSong" src="song.mp3" preload="auto"></audio>
+  <audio id="bgSong" src="hasanaudio.mp3" preload="auto"></audio>
 
   <script>
-    // স্তবক অনুযায়ী গানের লাইনগুলো (প্রতিটি স্তবকের বাম পাশে খাড়া সবুজ লাইন থাকবে)
-    const stanzasData = [
+    // প্রতিটি শব্দ/অংশ আলাদা শেড কালারে ভাগ করা লিরিক্স ডেটা
+    const lyricLinesData = [
       [
-        "Ore lal bondhu neel bondhu",
-        "Rangila bondhu re",
-        "Tore kon name dakle",
-        "More bhalobashbi re"
+        { text: "</ ", cls: "sh-slate" },
+        { text: "Bhorer ", cls: "sh-blue" },
+        { text: "alo ", cls: "sh-green" },
+        { text: "chuye ", cls: "sh-amber" },
+        { text: "gele ", cls: "sh-purple" },
+        { text: "jabe", cls: "sh-red" },
+        { text: " />", cls: "sh-slate" }
       ],
       [
-        "Ore jhal bondhu nona bondhu",
-        "Mitha bondhu re",
-        "Tore kon name dakle",
-        "Mor pashe thakbi re"
+        { text: "</ ", cls: "sh-slate" },
+        { text: "Moner ", cls: "sh-teal" },
+        { text: "kotha ", cls: "sh-gold" },
+        { text: "bole ", cls: "sh-blue" },
+        { text: "diyo", cls: "sh-green" },
+        { text: " />", cls: "sh-slate" }
       ],
       [
-        "Ore lal bondhu neel bondhu",
-        "Rangila bondhu re",
-        "Tore kon name dakle",
-        "More bhalobashbi re",
-        "Ore jhal bondhu nona bondhu",
-        "Mitha bondhu re",
-        "Tore kon name dakle",
-        "Mor pashe thakbi re"
+        { text: "</ ", cls: "sh-slate" },
+        { text: "Shopno ", cls: "sh-purple" },
+        { text: "bela ", cls: "sh-amber" },
+        { text: "kate ", cls: "sh-red" },
+        { text: "na ", cls: "sh-teal" },
+        { text: "je", cls: "sh-blue" },
+        { text: " />", cls: "sh-slate" }
+      ],
+      // মধ্যখানে এই লাইনটি থাকবে এবং শুরুতে এখানেই কার্সর দাঁড়িয়ে থাকবে
+      [
+        { text: "</ ", cls: "sh-slate" },
+        { text: "Ore ", cls: "sh-blue" },
+        { text: "lal ", cls: "sh-red" },
+        { text: "bondhu ", cls: "sh-amber" },
+        { text: "neel ", cls: "sh-purple" },
+        { text: "bondhu", cls: "sh-green" },
+        { text: " />", cls: "sh-slate" }
+      ],
+      [
+        { text: "</ ", cls: "sh-slate" },
+        { text: "Rangila ", cls: "sh-gold" },
+        { text: "bondhu ", cls: "sh-blue" },
+        { text: "re", cls: "sh-red" },
+        { text: " />", cls: "sh-slate" }
+      ],
+      [
+        { text: "</ ", cls: "sh-slate" },
+        { text: "Tore ", cls: "sh-purple" },
+        { text: "kon ", cls: "sh-amber" },
+        { text: "name ", cls: "sh-teal" },
+        { text: "dakle", cls: "sh-green" },
+        { text: " />", cls: "sh-slate" }
+      ],
+      [
+        { text: "</ ", cls: "sh-slate" },
+        { text: "More ", cls: "sh-green" },
+        { text: "bhalobashbi ", cls: "sh-gold" },
+        { text: "re", cls: "sh-blue" },
+        { text: " />", cls: "sh-slate" }
+      ],
+      [
+        { text: "</ ", cls: "sh-slate" },
+        { text: "Ore ", cls: "sh-red" },
+        { text: "jhal ", cls: "sh-amber" },
+        { text: "bondhu ", cls: "sh-purple" },
+        { text: "nona ", cls: "sh-green" },
+        { text: "bondhu", cls: "sh-blue" },
+        { text: " />", cls: "sh-slate" }
+      ],
+      [
+        { text: "</ ", cls: "sh-slate" },
+        { text: "Mitha ", cls: "sh-gold" },
+        { text: "bondhu ", cls: "sh-teal" },
+        { text: "re", cls: "sh-red" },
+        { text: " />", cls: "sh-slate" }
+      ],
+      [
+        { text: "</ ", cls: "sh-slate" },
+        { text: "Tore ", cls: "sh-green" },
+        { text: "kon ", cls: "sh-purple" },
+        { text: "name ", cls: "sh-amber" },
+        { text: "dakle", cls: "sh-blue" },
+        { text: " />", cls: "sh-slate" }
+      ],
+      [
+        { text: "</ ", cls: "sh-slate" },
+        { text: "Mor ", cls: "sh-blue" },
+        { text: "pashe ", cls: "sh-red" },
+        { text: "thakbi ", cls: "sh-green" },
+        { text: "re", cls: "sh-gold" },
+        { text: " />", cls: "sh-slate" }
       ]
     ];
 
@@ -173,102 +246,114 @@
     const songEl = document.getElementById("bgSong");
     const playHintEl = document.getElementById("playHint");
 
-    const lineObjects = [];
+    const startTargetLineIndex = lyricLinesData.findIndex((tokens) =>
+      tokens.some((t) => t.text.toLowerCase().includes("ore lal bondhu neel bondhu"))
+    );
 
-    // শুরুতে সব লাইন তৈরি ও প্রথম লাইনের শুরুতে ব্লিংকিং কার্সর বসানো
-    stanzasData.forEach((stanzaLines) => {
-      const stanzaDiv = document.createElement("div");
-      stanzaDiv.className = "stanza";
+    const lineObjects = lyricLinesData.map((tokens) => {
+      const el = document.createElement("div");
+      el.className = "lyric-line";
+      trackEl.appendChild(el);
 
-      stanzaLines.forEach((text) => {
-        const lineDiv = document.createElement("div");
-        lineDiv.className = "lyric-line";
-
-        const fullLineText = `</ ${text} />`;
-        lineObjects.push({
-          el: lineDiv,
-          fullText: fullLineText,
-          charIndex: 0
-        });
-
-        stanzaDiv.appendChild(lineDiv);
-      });
-
-      trackEl.appendChild(stanzaDiv);
-    });
-
-    // প্রতিটি লাইনের টেক্সট আপডেট ফাংশন
-    function renderLines(activeLineIdx) {
-      lineObjects.forEach((item, idx) => {
-        const typedPart = item.fullText.slice(0, item.charIndex);
-        const untypedPart = item.fullText.slice(item.charIndex);
-
-        if (idx === activeLineIdx) {
-          // শুধুমাত্র বর্তমান সক্রিয় লাইনে কার্সর থাকবে
-          item.el.innerHTML =
-            `<span class="typed">${escapeHtml(typedPart)}</span>` +
-            `<span class="cursor"></span>` +
-            `<span class="untyped">${escapeHtml(untypedPart)}</span>`;
-        } else {
-          // বাকি কোনো লাইনে কার্সর থাকবে না
-          item.el.innerHTML =
-            `<span class="typed">${escapeHtml(typedPart)}</span>` +
-            `<span class="untyped">${escapeHtml(untypedPart)}</span>`;
+      const fullText = tokens.map((t) => t.text).join("");
+      const charColors = [];
+      tokens.forEach((t) => {
+        for (let i = 0; i < t.text.length; i++) {
+          charColors.push(t.cls);
         }
       });
-    }
 
-    function escapeHtml(str) {
-      return str
+      return {
+        el,
+        fullText,
+        charColors,
+        charIndex: 0
+      };
+    });
+
+    function escapeHtml(ch) {
+      return ch
         .replace(/&/g, "&amp;")
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;");
     }
 
-    // একদম শুরুতে প্রথম লাইনের ০ নম্বর অক্ষরে কার্সর ব্লিংক করতে থাকবে
-    renderLines(0);
+    function buildColoredSegment(startIdx, endIdx, stateClass, charColors, fullText) {
+      if (endIdx <= startIdx) return "";
+      let html = "";
+      let i = startIdx;
+      while (i < endIdx) {
+        const cls = charColors[i];
+        let j = i + 1;
+        while (j < endIdx && charColors[j] === cls) {
+          j++;
+        }
+        const chunk = fullText.slice(i, j);
+        html += `<span class="${stateClass} ${cls}">${escapeHtml(chunk)}</span>`;
+        i = j;
+      }
+      return html;
+    }
 
-    let currentLine = 0;
-    let isStarted = false;
-    let typingTimer = null;
+    function renderLines(activeLineIdx) {
+      lineObjects.forEach((item, idx) => {
+        const typedHtml = buildColoredSegment(0, item.charIndex, "typed", item.charColors, item.fullText);
+        const untypedHtml = buildColoredSegment(item.charIndex, item.fullText.length, "untyped", item.charColors, item.fullText);
 
-    // সক্রিয় লাইন মাঝামাঝি রাখার জন্য মসৃণ স্ক্রল
-    function scrollToActiveLine(lineIdx) {
+        if (idx === activeLineIdx) {
+          item.el.innerHTML = `${typedHtml}<span class="cursor"></span>${untypedHtml}`;
+        } else {
+          item.el.innerHTML = `${typedHtml}${untypedHtml}`;
+        }
+      });
+    }
+
+    // নির্দিষ্ট লাইনকে ভিউপোর্টের মাঝখানে আনার ফাংশন
+    function centerLineInViewport(lineIdx) {
       const targetEl = lineObjects[lineIdx]?.el;
       if (!targetEl) return;
       const viewportHeight = viewportEl.clientHeight;
-      const offsetTop = targetEl.offsetTop;
-      const scrollY = Math.max(0, offsetTop - viewportHeight * 0.35);
-      trackEl.style.transform = `translateY(-${scrollY}px)`;
+      const lineCenter = targetEl.offsetTop + targetEl.offsetHeight / 2;
+      const scrollY = lineCenter - viewportHeight * 0.5;
+      trackEl.style.transform = `translateY(${-scrollY}px)`;
     }
 
-    // গান শুরু হলে লাইন বাই লাইন টাইপরাইটিং শুরু হবে
+    // শুরুতে "Ore lal bondhu neel bondhu" লাইনটি মাঝখানে রেখে কার্সর সেখানেই দাঁড় করানো
+    const initialActiveIdx = startTargetLineIndex >= 0 ? startTargetLineIndex : 0;
+    renderLines(initialActiveIdx);
+    requestAnimationFrame(() => {
+      centerLineInViewport(initialActiveIdx);
+    });
+
+    let currentLine = initialActiveIdx;
+    let isStarted = false;
+    let typingTimer = null;
+
     function startTypewriter() {
       if (isStarted) return;
       isStarted = true;
       playHintEl.classList.add("hidden");
 
-      const charSpeedMs = 85; // প্রতি অক্ষরের টাইপিং গতি (গানের সাথে মিলিয়ে কমাতে/বাড়াতে পারেন)
-      const linePauseMs = 350; // এক লাইন শেষে পরের লাইনে যাওয়ার বিরতি
+      const charSpeedMs = 85;
+      const linePauseMs = 350;
 
       function step() {
         if (currentLine >= lineObjects.length) {
-          // পুরো গান শেষ হলে সব লাইন রঙিন থাকবে এবং কার্সর সরে যাবে
           renderLines(-1);
           return;
         }
 
         const currentObj = lineObjects[currentLine];
-        scrollToActiveLine(currentLine);
+        centerLineInViewport(currentLine);
 
         if (currentObj.charIndex < currentObj.fullText.length) {
           currentObj.charIndex++;
           renderLines(currentLine);
           typingTimer = setTimeout(step, charSpeedMs);
         } else {
-          // বর্তমান লাইন শেষ, পরের লাইনের শুরুতে কার্সর নিয়ে যাওয়া
           currentLine++;
           if (currentLine < lineObjects.length) {
+            centerLineInViewport(currentLine);
             renderLines(currentLine);
             typingTimer = setTimeout(step, linePauseMs);
           } else {
@@ -280,13 +365,12 @@
       step();
     }
 
-    // অডিও চালু হওয়ার সাথে সাথে টাইপিং শুরু হবে
+    // hasanaudio.mp3 শুরু হলে টাইপিং শুরু হবে
     songEl.addEventListener("play", startTypewriter);
 
-    // পেজ লোড হলে অটো-প্লে চেষ্টা করবে; ব্রাউজার আটকালে স্ক্রিনে ক্লিক করলেই গান ও টাইপিং শুরু হবে
     window.addEventListener("load", () => {
       songEl.play().catch(() => {
-        // অডিও ফাইল না থাকলে বা ব্রাউজার অটো-প্লে আটকালে প্রথম ক্লিকেই শুরু হবে
+        // অটো-প্লে আটকালে স্ক্রিনে ক্লিক করলেই hasanaudio.mp3 ও টাইপিং শুরু হবে
       });
     });
 
