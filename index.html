@@ -53,87 +53,32 @@
       z-index: 8;
     }
 
-    /* ওপরের লাইটিংয়ের নিচে ছোট গ্রে-কালার কার্ড */
+    /* ওপরের লাইটিংয়ের নিচে প্রোফাইল কন্টেইনার: গোল ছবি + ছবির পর থেকে নাম পর্যন্ত গ্রে কার্ড */
     .profile-header-box {
       position: absolute;
       top: 52px;
       left: 50%;
       transform: translateX(-50%);
-      display: flex;
+      display: inline-flex;
       align-items: center;
-      gap: 7px;
-      padding: 4px 10px 4px 5px;
-      background: rgba(100, 116, 139, 0.78);
-      border: 1px solid rgba(255, 255, 255, 0.28);
-      border-radius: 9px;
-      box-shadow: 0 5px 14px rgba(15, 23, 42, 0.26);
-      backdrop-filter: blur(5px);
-      overflow: hidden;
-      opacity: 0;
+      gap: 0;
       z-index: 15;
     }
 
-    .profile-header-box.animate-badge {
-      animation: boxFadeAppear 0.25s ease-out 3s forwards;
-    }
-
-    @keyframes boxFadeAppear {
-      0% { opacity: 0; }
-      100% { opacity: 1; }
-    }
-
-    .thin-white-sweep {
-      position: absolute;
-      top: -25%;
-      bottom: -25%;
-      left: -35%;
-      width: 4px;
-      background: linear-gradient(
-        to bottom,
-        transparent 0%,
-        rgba(255, 255, 255, 0.92) 30%,
-        rgba(255, 255, 255, 1) 50%,
-        rgba(255, 255, 255, 0.92) 70%,
-        transparent 100%
-      );
-      box-shadow: 0 0 8px 2px rgba(255, 255, 255, 0.85);
-      transform: skewX(-24deg);
-      opacity: 0;
-      pointer-events: none;
-      z-index: 25;
-    }
-
-    .profile-header-box.animate-badge .thin-white-sweep {
-      animation: thinWhiteSweepLoop 2.2s ease-in-out 3.45s infinite;
-    }
-
-    @keyframes thinWhiteSweepLoop {
-      0% {
-        left: -20%;
-        opacity: 0;
-      }
-      15% {
-        opacity: 0.95;
-      }
-      85% {
-        opacity: 0.95;
-      }
-      100% {
-        left: 118%;
-        opacity: 0;
-      }
-    }
-
+    /* গোল সার্কেল ছবির কন্টেইনার */
     .avatar-circle {
-      width: 30px;
-      height: 30px;
-      border-radius: 6px;
+      position: relative;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
       overflow: hidden;
       border: 1.5px solid #f8fafc;
       background: #cbd5e1;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.28);
       flex-shrink: 0;
       opacity: 0;
-      transform: scale(0.75);
+      transform: scale(0.65);
+      z-index: 3;
     }
 
     .avatar-circle img {
@@ -143,14 +88,15 @@
       display: block;
     }
 
+    /* ৩ সেকেন্ড পর প্রথমে গোল ছবি আসবে */
     .profile-header-box.animate-badge .avatar-circle {
-      animation: photoFadeAndPop 0.35s cubic-bezier(0.22, 1, 0.36, 1) 3s forwards;
+      animation: photoCirclePopIn 0.35s cubic-bezier(0.22, 1, 0.36, 1) 3s forwards;
     }
 
-    @keyframes photoFadeAndPop {
+    @keyframes photoCirclePopIn {
       0% {
         opacity: 0;
-        transform: scale(0.72);
+        transform: scale(0.65);
       }
       75% {
         opacity: 1;
@@ -162,47 +108,91 @@
       }
     }
 
-    .profile-name-group {
-      display: flex;
+    /* ছবির পর থেকে ফেসবুক লোগো ও নামের শেষ পর্যন্ত সীমাবদ্ধ ছোট গ্রে কার্ড */
+    .name-card-panel {
+      position: relative;
+      display: inline-flex;
       align-items: center;
       gap: 4px;
+      margin-left: -4px;
+      padding: 4px 9px 4px 10px;
+      background: rgba(100, 116, 139, 0.82);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      border-left: none;
+      border-radius: 0 8px 8px 0;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.22);
+      backdrop-filter: blur(5px);
+      overflow: hidden;
+      max-width: 0;
       opacity: 0;
       transform-origin: left center;
-      transform: scaleX(0) scaleY(0.85);
+      z-index: 2;
     }
 
-    .profile-header-box.animate-badge .profile-name-group {
-      animation: expandRightFromPhoto 0.42s cubic-bezier(0.22, 1, 0.36, 1) 3.3s forwards;
+    /* ছবির পাশ থেকে ডানদিকে স্কেল হয়ে ফেসবুক লোগো ও নামের শেষ পর্যন্ত প্রসারিত হবে */
+    .profile-header-box.animate-badge .name-card-panel {
+      animation: cardExpandToName 0.45s cubic-bezier(0.22, 1, 0.36, 1) 3.25s forwards;
     }
 
-    @keyframes expandRightFromPhoto {
+    @keyframes cardExpandToName {
       0% {
+        max-width: 0;
         opacity: 0;
-        transform-origin: left center;
-        transform: scaleX(0) scaleY(0.85);
-      }
-      65% {
-        opacity: 1;
-        transform-origin: left center;
-        transform: scaleX(1.05) scaleY(1.02);
+        transform: scaleX(0.3);
       }
       100% {
+        max-width: 190px;
         opacity: 1;
-        transform-origin: left center;
-        transform: scaleX(1) scaleY(1);
+        transform: scaleX(1);
+      }
+    }
+
+    /* ৩ সেকেন্ড পর একবার হোয়াইট ফ্ল্যাশ, তারপর প্রতি ৩ সেকেন্ড অন্তর একবার করে হবে */
+    .white-flash-bar {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: -25%;
+      width: 6px;
+      background: rgba(255, 255, 255, 0.96);
+      box-shadow: 0 0 10px 3px rgba(255, 255, 255, 0.9);
+      transform: skewX(-22deg);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    .profile-header-box.flash-pulse .white-flash-bar {
+      animation: singleWhiteFlash 0.55s ease-out forwards;
+    }
+
+    @keyframes singleWhiteFlash {
+      0% {
+        left: -15%;
+        opacity: 0;
+      }
+      25% {
+        opacity: 1;
+      }
+      85% {
+        opacity: 0.95;
+      }
+      100% {
+        left: 115%;
+        opacity: 0;
       }
     }
 
     .fb-clear-icon {
-      width: 13px;
-      height: 13px;
+      width: 12px;
+      height: 12px;
       flex-shrink: 0;
       display: block;
     }
 
     .profile-name-text {
       color: #f8fafc;
-      font-size: clamp(9.5px, 1.32vh, 11.5px);
+      font-size: clamp(9.5px, 1.3vh, 11.2px);
       font-weight: 700;
       letter-spacing: -0.25px;
       white-space: nowrap;
@@ -235,7 +225,7 @@
       transition: transform 0.22s linear;
     }
 
-    /* ডিফল্টভাবে নিচের/অপেক্ষমাণ লাইনগুলো ২০% অপাসিটিতে থাকবে */
+    /* নিচের/অপেক্ষমাণ লাইনগুলো ৫০% অপাসিটিতে থাকবে */
     .lyric-line {
       --bar-color: #16a34a;
       white-space: nowrap;
@@ -246,12 +236,12 @@
       padding-left: 11px;
       border-left: 4px solid var(--bar-color);
       border-radius: 1px;
-      opacity: 0.2;
-      filter: saturate(0.7);
-      transition: opacity 0.25s ease, filter 0.25s ease, border-color 0.25s ease;
+      opacity: 0.5;
+      filter: saturate(0.8);
+      transition: opacity 0.22s ease, filter 0.22s ease, border-color 0.22s ease;
     }
 
-    /* কার্সরের সামনে/সক্রিয় লাইন বা টাইপ হয়ে যাওয়া লাইন ১০০% অপাসিটিতে দেখাবে */
+    /* কার্সর টাইপ করলে সক্রিয় বা টাইপ হয়ে যাওয়া লাইন ১০০% অপাসিটিতে দেখাবে */
     .lyric-line.is-typing,
     .lyric-line.is-done {
       opacity: 1;
@@ -267,13 +257,13 @@
     .bar-teal   { --bar-color: #0d9488; }
     .bar-gold   { --bar-color: #ca8a04; }
 
-    /* কার্সরের সামনে/এখনো টাইপ না হওয়া অংশ ২০% অপাসিটি */
+    /* এখনো টাইপ না হওয়া অংশ ৫০% অপাসিটি */
     .untyped {
-      opacity: 0.2;
-      filter: saturate(0.75);
+      opacity: 0.5;
+      filter: saturate(0.82);
     }
 
-    /* টাইপ হয়ে যাওয়া অংশ ১০০% অপাসিটি ও উজ্জ্বল শেড */
+    /* কার্সর টাইপ করা অংশ ১০০% অপাসিটি ও উজ্জ্বল শেড */
     .typed {
       opacity: 1;
       filter: saturate(1.2);
@@ -344,7 +334,7 @@
   <div class="stage" id="stage">
     <div class="top-lighting"></div>
 
-    <!-- ওপরের লাইটিংয়ের নিচে ছোট গ্রে-কালার কার্ড -->
+    <!-- ওপরের লাইটিংয়ের নিচে গোল সার্কেল ছবি + ছবির পর থেকে নাম পর্যন্ত ছোট গ্রে কার্ড -->
     <div class="profile-header-box" id="profileHeaderBox">
       <div class="avatar-circle">
         <img
@@ -353,7 +343,8 @@
           onerror="this.onerror=null; this.src='saroar01.jpg';"
         />
       </div>
-      <div class="profile-name-group">
+
+      <div class="name-card-panel">
         <svg class="fb-clear-icon" viewBox="0 0 24 24" aria-hidden="true">
           <circle cx="12" cy="12" r="11" fill="#1877F2" />
           <path
@@ -362,8 +353,8 @@
           />
         </svg>
         <span class="profile-name-text">saroar alam / saboj</span>
+        <div class="white-flash-bar" id="whiteFlashBar"></div>
       </div>
-      <div class="thin-white-sweep"></div>
     </div>
 
     <div class="wall-code-viewport" id="viewport">
@@ -612,10 +603,37 @@
     const playPauseBtn = document.getElementById("playPauseBtn");
     const profileHeaderBox = document.getElementById("profileHeaderBox");
 
-    function triggerProfileBadgeAnimation() {
-      profileHeaderBox.classList.remove("animate-badge");
+    let flashIntervalId = null;
+    let initialFlashTimeoutId = null;
+
+    function fireSingleFlash() {
+      profileHeaderBox.classList.remove("flash-pulse");
+      void profileHeaderBox.offsetWidth;
+      profileHeaderBox.classList.add("flash-pulse");
+    }
+
+    function startProfileBadgeTimeline() {
+      profileHeaderBox.classList.remove("animate-badge", "flash-pulse");
       void profileHeaderBox.offsetWidth;
       profileHeaderBox.classList.add("animate-badge");
+
+      clearTimeout(initialFlashTimeoutId);
+      clearInterval(flashIntervalId);
+
+      // ৩ সেকেন্ড পর প্রথমবার একবার ফ্ল্যাশ হবে, তারপর প্রতি ৩ সেকেন্ড পর একবার করে হবে
+      initialFlashTimeoutId = setTimeout(() => {
+        fireSingleFlash();
+        flashIntervalId = setInterval(() => {
+          if (!songEl.paused && !songEl.ended) {
+            fireSingleFlash();
+          }
+        }, 3000);
+      }, 3000);
+    }
+
+    function pauseProfileBadgeTimeline() {
+      clearTimeout(initialFlashTimeoutId);
+      clearInterval(flashIntervalId);
     }
 
     const lineObjects = lyricLinesData.map((tokens, idx) => {
@@ -677,7 +695,7 @@
           item.el.classList.add("is-typing");
           item.el.innerHTML = `${typedHtml}<span class="cursor"></span>${untypedHtml}`;
         } else {
-          if (item.charIndex >= item.fullText.length) {
+          if (item.charIndex > 0) {
             item.el.classList.add("is-done");
           }
           item.el.innerHTML = `${typedHtml}${untypedHtml}`;
@@ -700,7 +718,7 @@
     });
 
     let rafId = null;
-    let hasPlayedBadgeOnce = false;
+    let hasStartedBadgeOnce = false;
 
     function syncWithAudio() {
       const duration = songEl.duration && isFinite(songEl.duration) ? songEl.duration : 41.5;
@@ -734,6 +752,7 @@
         renderLines(-1);
         keepCursorCentered(END_LINE_INDEX);
         playPauseBtn.textContent = "↻ Replay";
+        pauseProfileBadgeTimeline();
         return;
       }
 
@@ -748,14 +767,20 @@
     function togglePlayPause() {
       if (songEl.ended) {
         songEl.currentTime = 0;
-        hasPlayedBadgeOnce = false;
+        hasStartedBadgeOnce = false;
       }
       if (songEl.paused) {
         songEl.play().then(() => {
           playPauseBtn.textContent = "❚❚ Pause";
-          if (!hasPlayedBadgeOnce || songEl.currentTime < 0.5) {
-            hasPlayedBadgeOnce = true;
-            triggerProfileBadgeAnimation();
+          if (!hasStartedBadgeOnce || songEl.currentTime < 0.5) {
+            hasStartedBadgeOnce = true;
+            startProfileBadgeTimeline();
+          } else {
+            flashIntervalId = setInterval(() => {
+              if (!songEl.paused && !songEl.ended) {
+                fireSingleFlash();
+              }
+            }, 3000);
           }
           cancelAnimationFrame(rafId);
           rafId = requestAnimationFrame(syncWithAudio);
@@ -763,6 +788,7 @@
       } else {
         songEl.pause();
         playPauseBtn.textContent = "▶ Play";
+        pauseProfileBadgeTimeline();
         cancelAnimationFrame(rafId);
       }
     }
@@ -775,6 +801,7 @@
     document.getElementById("stage").addEventListener("click", togglePlayPause);
 
     songEl.addEventListener("ended", () => {
+      pauseProfileBadgeTimeline();
       cancelAnimationFrame(rafId);
       for (let i = START_LINE_INDEX; i <= END_LINE_INDEX; i++) {
         lineObjects[i].charIndex = lineObjects[i].fullText.length;
