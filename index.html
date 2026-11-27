@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HTML Code Wall Scroll Animation</title>
+  <!-- JavaScript / Coding Monospace Font -->
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: #0b0f19;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      overflow: hidden;
+      font-family: 'Fira Code', Consolas, Monaco, monospace;
+    }
+
+    /* 9:16 ভার্টিক্যাল ক্যানভাস (বর্ডার ছাড়া) */
+    .reel-stage {
+      position: relative;
+      height: 100vh;
+      aspect-ratio: 9 / 16;
+      background-image: url('bg.jpg'); /* আপনার পরিষ্কার করা ছবিটির নাম bg.jpg দিন */
+      background-size: cover;
+      background-position: center;
+      overflow: hidden;
+    }
+
+    /* নির্দিষ্ট মার্জিন: বাম 0.25in, উপর 1in, নিচ 1in, ডান দিকে দেয়ালের দৃশ্যমান অংশ পর্যন্ত */
+    .wall-code-viewport {
+      position: absolute;
+      left: 0.25in;
+      top: 1in;
+      bottom: 1in;
+      right: 33%; /* ডান পাশের মেয়েটির আগ পর্যন্ত দেয়ালের দৃশ্যমান অংশ */
+      overflow: hidden;
+      /* দেয়ালের কোণের সাথে হালকা ৩ডি অ্যাঙ্গেল */
+      transform: perspective(700px) rotateY(16deg) rotateZ(-4deg) skewY(-5deg);
+      transform-origin: left center;
+      /* উপর ও নিচে 1in সীমানায় মসৃণ ফেড ইফেক্ট */
+      -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 10%, black 90%, transparent 100%);
+      mask-image: linear-gradient(to bottom, transparent 0%, black 10%, black 90%, transparent 100%);
+    }
+
+    /* নিচ থেকে ওপরে স্ক্রল করা কোড কন্টেইনার */
+    .scrolling-code {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      font-size: clamp(12px, 1.9vh, 17px);
+      font-weight: 700;
+      line-height: 1.5;
+      word-break: break-word;
+      text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.35);
+      animation: scrollBottomToTop 16s linear infinite;
+    }
+
+    @keyframes scrollBottomToTop {
+      0% {
+        transform: translateY(100%);
+      }
+      100% {
+        transform: translateY(-100%);
+      }
+    }
+
+    /* প্রতিটি ওয়ার্ডের জন্য আলাদা আলাদা শেড কালার (JavaScript Syntax Colors) */
+    .c-doctype { color: #9333ea; }  /* বেগুনি */
+    .c-tag     { color: #dc2626; }  /* গাঢ় লাল */
+    .c-attr    { color: #d97706; }  /* অ্যাম্বার / কমলা */
+    .c-eq      { color: #111827; }  /* চারকোল কালো */
+    .c-val     { color: #15803d; }  /* গাঢ় সবুজ */
+    .c-kw      { color: #0284c7; }  /* উজ্জ্বল নীল */
+    .c-fn      { color: #ca8a04; }  /* গোল্ডেন ইয়েলো */
+    .c-pun     { color: #1e293b; }  /* ডার্ক স্লেট */
+    .c-comment { color: #475569; }  /* মিউটেড গ্রে */
+
+    .indent-1 {
+      padding-left: 14px;
+      border-left: 2.5px solid #16a34a;
+    }
+    .indent-2 {
+      padding-left: 28px;
+      border-left: 2.5px solid #0284c7;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="reel-stage">
+    <div class="wall-code-viewport">
+      <div class="scrolling-code">
+        <div>
+          <span class="c-doctype">&lt;!DOCTYPE</span>
+          <span class="c-attr">html</span><span class="c-doctype">&gt;</span>
+        </div>
+
+        <div>
+          <span class="c-tag">&lt;html</span>
+          <span class="c-attr">lang</span><span class="c-eq">=</span><span class="c-val">"en"</span><span class="c-tag">&gt;</span>
+        </div>
+
+        <div class="indent-1">
+          <span class="c-tag">&lt;head&gt;</span>
+        </div>
+
+        <div class="indent-2">
+          <span class="c-tag">&lt;meta</span>
+          <span class="c-attr">charset</span><span class="c-eq">=</span><span class="c-val">"UTF-8"</span>
+          <span class="c-tag">/&gt;</span>
+        </div>
+
+        <div class="indent-2">
+          <span class="c-tag">&lt;meta</span>
+          <span class="c-attr">name</span><span class="c-eq">=</span><span class="c-val">"viewport"</span>
+          <span class="c-attr">content</span><span class="c-eq">=</span><span class="c-val">"width=device-width, initial-scale=1.0"</span>
+          <span class="c-tag">/&gt;</span>
+        </div>
+
+        <div class="indent-2">
+          <span class="c-tag">&lt;title&gt;</span><span class="c-fn">Saroar</span> <span class="c-kw">Web</span> <span class="c-val">Animation</span><span class="c-tag">&lt;/title&gt;</span>
+        </div>
+
+        <div class="indent-1">
+          <span class="c-tag">&lt;/head&gt;</span>
+        </div>
+
+        <div class="indent-1">
+          <span class="c-tag">&lt;body&gt;</span>
+        </div>
+
+        <div class="indent-2">
+          <span class="c-tag">&lt;script&gt;</span>
+        </div>
+
+        <div class="indent-2">
+          <span class="c-kw">const</span> <span class="c-fn">creator</span> <span class="c-eq">=</span> <span class="c-val">"Saroar Alam Saboj"</span><span class="c-pun">;</span>
+        </div>
+
+        <div class="indent-2">
+          <span class="c-kw">function</span> <span class="c-tag">animateWall</span><span class="c-pun">() {</span>
+        </div>
+
+        <div class="indent-2">
+          &nbsp;&nbsp;<span class="c-kw">return</span> <span class="c-val">"Keep Coding..."</span><span class="c-pun">;</span>
+        </div>
+
+        <div class="indent-2">
+          <span class="c-pun">}</span>
+        </div>
+
+        <div class="indent-2">
+          <span class="c-tag">&lt;/script&gt;</span>
+        </div>
+
+        <div class="indent-1">
+          <span class="c-tag">&lt;/body&gt;</span>
+        </div>
+
+        <div>
+          <span class="c-tag">&lt;/html&gt;</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</body>
+</html>
