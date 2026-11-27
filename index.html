@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Hasan Wall Tag-Style Code Scroll Animation</title>
-  <!-- JavaScript / Code Monospace Font -->
+  <title>Hasan Wall Typewriter Lyric Animation</title>
+  <!-- কোডিং / JavaScript মনোপেস ফন্ট -->
   <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@600;700&display=swap" rel="stylesheet">
   <style>
     * {
@@ -39,7 +39,7 @@
       perspective-origin: 82% 44%;
     }
 
-    /* দেয়ালের সাথে নিখুঁতভাবে মেশানো ৩ডি লেয়ার */
+    /* দেয়ালের কোণের সাথে মেশানো ৩ডি এরিয়া */
     .wall-code-viewport {
       position: absolute;
       left: 0.25in;
@@ -50,151 +50,252 @@
       transform: rotateY(34deg);
       transform-origin: left center;
       mix-blend-mode: multiply;
-      opacity: 0.94;
-      -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 12%, black 88%, transparent 100%);
-      mask-image: linear-gradient(to bottom, transparent 0%, black 12%, black 88%, transparent 100%);
+      -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 10%, black 90%, transparent 100%);
+      mask-image: linear-gradient(to bottom, transparent 0%, black 10%, black 90%, transparent 100%);
     }
 
-    .marquee-container {
+    /* গান চলার সাথে সাথে ওপরে ওঠার ট্র্যাক */
+    .lyrics-track {
       position: relative;
-      width: 100%;
-      height: 100%;
       display: flex;
       flex-direction: column;
+      gap: 22px;
+      padding-top: 18px;
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    /* গ্যাপ-মুক্ত অবিরাম নিচ থেকে ওপরে স্ক্রল অ্যানিমেশন */
-    .scrolling-code {
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-      font-size: clamp(18px, 2.8vh, 26px);
-      font-weight: 700;
-      line-height: 1.42;
-      letter-spacing: -0.4px;
-      animation: continuousScrollUp 25s linear infinite;
-    }
-
-    @keyframes continuousScrollUp {
-      0% {
-        transform: translateY(0%);
-      }
-      100% {
-        transform: translateY(-50%);
-      }
-    }
-
-    .code-block {
+    /* বাম পাশের খাড়া ছোট ছোট সবুজ ইনডেন্ট লাইন (প্রতিটি স্তবকের জন্য) */
+    .stanza {
       display: flex;
       flex-direction: column;
       gap: 10px;
+      padding-left: 14px;
+      border-left: 4px solid #16a34a;
     }
 
-    /* ভিডিওর স্টাইলে </ ... /> লাইন ও ডিম/হাইলাইট ভাব */
-    .tag-line {
-      position: relative;
-      display: inline-block;
-      color: #4b5563;
-      transition: color 0.25s ease;
+    /* কোনো লাইন ভাঙবে না (Single Line Only) */
+    .lyric-line {
+      white-space: nowrap;
+      font-size: clamp(13.5px, 2.05vh, 19px);
+      font-weight: 700;
+      line-height: 1.45;
+      letter-spacing: -0.4px;
     }
 
-    .tag-line .bracket {
-      color: #6b7280;
+    /* টাইপ হওয়ার আগের হালকা/ডিম রঙ */
+    .untyped {
+      color: rgba(30, 41, 59, 0.36);
     }
 
-    .tag-line .content {
-      color: #374151;
-    }
-
-    /* সক্রিয় লাইন ও চলমান কার্সরের স্টাইল */
-    .tag-line.active .bracket {
-      color: #111827;
-    }
-
-    .tag-line.active .content {
+    /* টাইপ হয়ে যাওয়ার পর উজ্জ্বল রঙ (বোল্ড গাঢ় কালো ও কোড শেড) */
+    .typed {
       color: #0f172a;
-      text-shadow: 0 0 1px rgba(17, 24, 39, 0.35);
+      text-shadow: 0 0 1px rgba(15, 23, 42, 0.35);
     }
 
-    .cursor-bar {
+    /* শুধুমাত্র সক্রিয় লাইনে থাকা সিঙ্গেল ব্লিংকিং কার্সর */
+    .cursor {
       display: inline-block;
       width: 2.5px;
-      height: 1.05em;
-      background-color: #111827;
-      vertical-align: -0.14em;
-      margin-left: 1px;
-      opacity: 0;
-      animation: blinkCursor 0.75s infinite;
+      height: 1.08em;
+      background-color: #0f172a;
+      vertical-align: -0.15em;
+      margin: 0 1px;
+      animation: blink 0.7s steps(1) infinite;
     }
 
-    .tag-line.active .cursor-bar {
-      opacity: 1;
-    }
-
-    @keyframes blinkCursor {
+    @keyframes blink {
       0%, 49% { opacity: 1; }
-      50%, 100% { opacity: 0.15; }
+      50%, 100% { opacity: 0; }
     }
 
-    /* প্রতিটি ওয়ার্ড/অংশে আলাদা কোডিং শেড কালার */
-    .s-blue   { color: #0369a1; }
-    .s-amber  { color: #b45309; }
-    .s-green  { color: #15803d; }
-    .s-purple { color: #7e22ce; }
-    .s-red    { color: #b91c1c; }
-    .s-gold   { color: #ca8a04; }
+    /* প্রথম ক্লিকে গান চালু করার ছোট হিন্ট (অটো-প্লে ব্লক হলে) */
+    .play-hint {
+      position: absolute;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(15, 23, 42, 0.75);
+      color: #facc15;
+      font-size: 12px;
+      padding: 6px 14px;
+      border-radius: 20px;
+      pointer-events: none;
+      transition: opacity 0.4s ease;
+      z-index: 10;
+    }
+    .play-hint.hidden {
+      opacity: 0;
+    }
   </style>
 </head>
 <body>
 
-  <div class="stage">
-    <div class="wall-code-viewport">
-      <div class="marquee-container">
-        <div class="scrolling-code" id="scrollTrack">
-
-          <!-- Block 1 -->
-          <div class="code-block">
-            <div class="tag-line"><span class="bracket">&lt;/</span> <span class="content"><span class="s-blue">Ore</span> <span class="s-green">lal</span> <span class="s-amber">bondhu</span> <span class="s-purple">neel</span> <span class="s-red">bondhu</span></span> <span class="bracket">/&gt;</span><span class="cursor-bar"></span></div>
-            <div class="tag-line"><span class="bracket">&lt;/</span> <span class="content"><span class="s-gold">Rangila</span> <span class="s-blue">bondhu</span> <span class="s-green">re</span></span> <span class="bracket">/&gt;</span><span class="cursor-bar"></span></div>
-            <div class="tag-line"><span class="bracket">&lt;/</span> <span class="content"><span class="s-purple">Tore</span> <span class="s-amber">kon</span> <span class="s-red">name</span> <span class="s-blue">dakle</span></span> <span class="bracket">/&gt;</span><span class="cursor-bar"></span></div>
-            <div class="tag-line"><span class="bracket">&lt;/</span> <span class="content"><span class="s-green">More</span> <span class="s-gold">bhalobashbi</span> <span class="s-blue">re</span></span> <span class="bracket">/&gt;</span><span class="cursor-bar"></span></div>
-            <div class="tag-line"><span class="bracket">&lt;/</span> <span class="content"><span class="s-red">Ore</span> <span class="s-amber">jhal</span> <span class="s-purple">bondhu</span> <span class="s-green">nona</span> <span class="s-blue">bondhu</span></span> <span class="bracket">/&gt;</span><span class="cursor-bar"></span></div>
-            <div class="tag-line"><span class="bracket">&lt;/</span> <span class="content"><span class="s-gold">Mitha</span> <span class="s-blue">bondhu</span> <span class="s-red">re</span></span> <span class="bracket">/&gt;</span><span class="cursor-bar"></span></div>
-            <div class="tag-line"><span class="bracket">&lt;/</span> <span class="content"><span class="s-green">Tore</span> <span class="s-purple">kon</span> <span class="s-amber">name</span> <span class="s-blue">dakle</span></span> <span class="bracket">/&gt;</span><span class="cursor-bar"></span></div>
-            <div class="tag-line"><span class="bracket">&lt;/</span> <span class="content"><span class="s-blue">Mor</span> <span class="s-red">pashe</span> <span class="s-green">thakbi</span> <span class="s-gold">re</span></span> <span class="bracket">/&gt;</span><span class="cursor-bar"></span></div>
-          </div>
-
-          <!-- Block 2 (গ্যাপ-মুক্ত অবিরাম স্ক্রলের জন্য ডুপ্লিকেট) -->
-          <div class="code-block" aria-hidden="true">
-            <div class="tag-line"><span class="bracket">&lt;/</span> <span class="content"><span class="s-blue">Ore</span> <span class="s-green">lal</span> <span class="s-amber">bondhu</span> <span class="s-purple">neel</span> <span class="s-red">bondhu</span></span> <span class="bracket">/&gt;</span><span class="cursor-bar"></span></div>
-            <div class="tag-line"><span class="bracket">&lt;/</span> <span class="content"><span class="s-gold">Rangila</span> <span class="s-blue">bondhu</span> <span class="s-green">re</span></span> <span class="bracket">/&gt;</span><span class="cursor-bar"></span></div>
-            <div class="tag-line"><span class="bracket">&lt;/</span> <span class="content"><span class="s-purple">Tore</span> <span class="s-amber">kon</span> <span class="s-red">name</span> <span class="s-blue">dakle</span></span> <span class="bracket">/&gt;</span><span class="cursor-bar"></span></div>
-            <div class="tag-line"><span class="bracket">&lt;/</span> <span class="content"><span class="s-green">More</span> <span class="s-gold">bhalobashbi</span> <span class="s-blue">re</span></span> <span class="bracket">/&gt;</span><span class="cursor-bar"></span></div>
-            <div class="tag-line"><span class="bracket">&lt;/</span> <span class="content"><span class="s-red">Ore</span> <span class="s-amber">jhal</span> <span class="s-purple">bondhu</span> <span class="s-green">nona</span> <span class="s-blue">bondhu</span></span> <span class="bracket">/&gt;</span><span class="cursor-bar"></span></div>
-            <div class="tag-line"><span class="bracket">&lt;/</span> <span class="content"><span class="s-gold">Mitha</span> <span class="s-blue">bondhu</span> <span class="s-red">re</span></span> <span class="bracket">/&gt;</span><span class="cursor-bar"></span></div>
-            <div class="tag-line"><span class="bracket">&lt;/</span> <span class="content"><span class="s-green">Tore</span> <span class="s-purple">kon</span> <span class="s-amber">name</span> <span class="s-blue">dakle</span></span> <span class="bracket">/&gt;</span><span class="cursor-bar"></span></div>
-            <div class="tag-line"><span class="bracket">&lt;/</span> <span class="content"><span class="s-blue">Mor</span> <span class="s-red">pashe</span> <span class="s-green">thakbi</span> <span class="s-gold">re</span></span> <span class="bracket">/&gt;</span><span class="cursor-bar"></span></div>
-          </div>
-
-        </div>
-      </div>
+  <div class="stage" id="stage">
+    <div class="wall-code-viewport" id="viewport">
+      <div class="lyrics-track" id="lyricsTrack"></div>
     </div>
+    <div class="play-hint" id="playHint">Tap anywhere to start song &amp; typing</div>
   </div>
 
-  <script>
-    const lines = document.querySelectorAll('.tag-line');
-    let idx = 0;
+  <!-- আপনার গানের অডিও ফাইলটির নাম song.mp3 দিন -->
+  <audio id="bgSong" src="song.mp3" preload="auto"></audio>
 
-    function highlightNextLine() {
-      lines.forEach((el) => el.classList.remove('active'));
-      if (lines.length > 0) {
-        lines[idx].classList.add('active');
-        idx = (idx + 1) % lines.length;
-      }
+  <script>
+    // স্তবক অনুযায়ী গানের লাইনগুলো (প্রতিটি স্তবকের বাম পাশে খাড়া সবুজ লাইন থাকবে)
+    const stanzasData = [
+      [
+        "Ore lal bondhu neel bondhu",
+        "Rangila bondhu re",
+        "Tore kon name dakle",
+        "More bhalobashbi re"
+      ],
+      [
+        "Ore jhal bondhu nona bondhu",
+        "Mitha bondhu re",
+        "Tore kon name dakle",
+        "Mor pashe thakbi re"
+      ],
+      [
+        "Ore lal bondhu neel bondhu",
+        "Rangila bondhu re",
+        "Tore kon name dakle",
+        "More bhalobashbi re",
+        "Ore jhal bondhu nona bondhu",
+        "Mitha bondhu re",
+        "Tore kon name dakle",
+        "Mor pashe thakbi re"
+      ]
+    ];
+
+    const trackEl = document.getElementById("lyricsTrack");
+    const viewportEl = document.getElementById("viewport");
+    const songEl = document.getElementById("bgSong");
+    const playHintEl = document.getElementById("playHint");
+
+    const lineObjects = [];
+
+    // শুরুতে সব লাইন তৈরি ও প্রথম লাইনের শুরুতে ব্লিংকিং কার্সর বসানো
+    stanzasData.forEach((stanzaLines) => {
+      const stanzaDiv = document.createElement("div");
+      stanzaDiv.className = "stanza";
+
+      stanzaLines.forEach((text) => {
+        const lineDiv = document.createElement("div");
+        lineDiv.className = "lyric-line";
+
+        const fullLineText = `</ ${text} />`;
+        lineObjects.push({
+          el: lineDiv,
+          fullText: fullLineText,
+          charIndex: 0
+        });
+
+        stanzaDiv.appendChild(lineDiv);
+      });
+
+      trackEl.appendChild(stanzaDiv);
+    });
+
+    // প্রতিটি লাইনের টেক্সট আপডেট ফাংশন
+    function renderLines(activeLineIdx) {
+      lineObjects.forEach((item, idx) => {
+        const typedPart = item.fullText.slice(0, item.charIndex);
+        const untypedPart = item.fullText.slice(item.charIndex);
+
+        if (idx === activeLineIdx) {
+          // শুধুমাত্র বর্তমান সক্রিয় লাইনে কার্সর থাকবে
+          item.el.innerHTML =
+            `<span class="typed">${escapeHtml(typedPart)}</span>` +
+            `<span class="cursor"></span>` +
+            `<span class="untyped">${escapeHtml(untypedPart)}</span>`;
+        } else {
+          // বাকি কোনো লাইনে কার্সর থাকবে না
+          item.el.innerHTML =
+            `<span class="typed">${escapeHtml(typedPart)}</span>` +
+            `<span class="untyped">${escapeHtml(untypedPart)}</span>`;
+        }
+      });
     }
 
-    highlightNextLine();
-    setInterval(highlightNextLine, 1100);
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+    }
+
+    // একদম শুরুতে প্রথম লাইনের ০ নম্বর অক্ষরে কার্সর ব্লিংক করতে থাকবে
+    renderLines(0);
+
+    let currentLine = 0;
+    let isStarted = false;
+    let typingTimer = null;
+
+    // সক্রিয় লাইন মাঝামাঝি রাখার জন্য মসৃণ স্ক্রল
+    function scrollToActiveLine(lineIdx) {
+      const targetEl = lineObjects[lineIdx]?.el;
+      if (!targetEl) return;
+      const viewportHeight = viewportEl.clientHeight;
+      const offsetTop = targetEl.offsetTop;
+      const scrollY = Math.max(0, offsetTop - viewportHeight * 0.35);
+      trackEl.style.transform = `translateY(-${scrollY}px)`;
+    }
+
+    // গান শুরু হলে লাইন বাই লাইন টাইপরাইটিং শুরু হবে
+    function startTypewriter() {
+      if (isStarted) return;
+      isStarted = true;
+      playHintEl.classList.add("hidden");
+
+      const charSpeedMs = 85; // প্রতি অক্ষরের টাইপিং গতি (গানের সাথে মিলিয়ে কমাতে/বাড়াতে পারেন)
+      const linePauseMs = 350; // এক লাইন শেষে পরের লাইনে যাওয়ার বিরতি
+
+      function step() {
+        if (currentLine >= lineObjects.length) {
+          // পুরো গান শেষ হলে সব লাইন রঙিন থাকবে এবং কার্সর সরে যাবে
+          renderLines(-1);
+          return;
+        }
+
+        const currentObj = lineObjects[currentLine];
+        scrollToActiveLine(currentLine);
+
+        if (currentObj.charIndex < currentObj.fullText.length) {
+          currentObj.charIndex++;
+          renderLines(currentLine);
+          typingTimer = setTimeout(step, charSpeedMs);
+        } else {
+          // বর্তমান লাইন শেষ, পরের লাইনের শুরুতে কার্সর নিয়ে যাওয়া
+          currentLine++;
+          if (currentLine < lineObjects.length) {
+            renderLines(currentLine);
+            typingTimer = setTimeout(step, linePauseMs);
+          } else {
+            renderLines(-1);
+          }
+        }
+      }
+
+      step();
+    }
+
+    // অডিও চালু হওয়ার সাথে সাথে টাইপিং শুরু হবে
+    songEl.addEventListener("play", startTypewriter);
+
+    // পেজ লোড হলে অটো-প্লে চেষ্টা করবে; ব্রাউজার আটকালে স্ক্রিনে ক্লিক করলেই গান ও টাইপিং শুরু হবে
+    window.addEventListener("load", () => {
+      songEl.play().catch(() => {
+        // অডিও ফাইল না থাকলে বা ব্রাউজার অটো-প্লে আটকালে প্রথম ক্লিকেই শুরু হবে
+      });
+    });
+
+    document.getElementById("stage").addEventListener("click", () => {
+      if (songEl.paused && songEl.src) {
+        songEl.play().catch(() => {});
+      }
+      startTypewriter();
+    });
   </script>
 
 </body>
