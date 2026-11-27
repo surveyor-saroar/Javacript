@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Hasan Wall Code Scroll Animation</title>
-  <!-- বড় ও স্পষ্ট JavaScript / Coding মনোপেস ফন্ট -->
-  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@700&display=swap" rel="stylesheet">
+  <title>Hasan Wall Tag-Style Code Scroll Animation</title>
+  <!-- JavaScript / Code Monospace Font -->
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@600;700&display=swap" rel="stylesheet">
   <style>
     * {
       margin: 0;
@@ -50,13 +50,11 @@
       transform: rotateY(34deg);
       transform-origin: left center;
       mix-blend-mode: multiply;
-      opacity: 0.92;
-      /* উপর ও নিচের 1in সীমানায় মসৃণ ফেড মাস্ক */
+      opacity: 0.94;
       -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 12%, black 88%, transparent 100%);
       mask-image: linear-gradient(to bottom, transparent 0%, black 12%, black 88%, transparent 100%);
     }
 
-    /* স্ক্রলিং মারকিউ কন্টেইনার */
     .marquee-container {
       position: relative;
       width: 100%;
@@ -65,16 +63,15 @@
       flex-direction: column;
     }
 
-    /* গ্যাপ-মুক্ত অবিরাম স্ক্রল অ্যানিমেশন */
+    /* গ্যাপ-মুক্ত অবিরাম নিচ থেকে ওপরে স্ক্রল অ্যানিমেশন */
     .scrolling-code {
       display: flex;
       flex-direction: column;
       gap: 14px;
-      font-size: clamp(20px, 3.1vh, 29px);
+      font-size: clamp(18px, 2.8vh, 26px);
       font-weight: 700;
-      line-height: 1.4;
-      letter-spacing: -0.5px;
-      text-shadow: 1px 1px 1px rgba(255, 255, 255, 0.25);
+      line-height: 1.42;
+      letter-spacing: -0.4px;
       animation: continuousScrollUp 25s linear infinite;
     }
 
@@ -87,25 +84,65 @@
       }
     }
 
-    /* প্রতিটি ওয়ার্ডের জন্য আলাদা আলাদা শেড কালার */
-    .c-doctype { color: #7e22ce; }  /* গাঢ় বেগুনি */
-    .c-tag     { color: #b91c1c; }  /* গাঢ় লাল */
-    .c-attr    { color: #b45309; }  /* গাঢ় অ্যাম্বার */
-    .c-eq      { color: #111827; }  /* চারকোল কালো */
-    .c-val     { color: #15803d; }  /* গাঢ় সবুজ */
-    .c-kw      { color: #0369a1; }  /* গাঢ় নীল */
-    .c-fn      { color: #ca8a04; }  /* সোনালী হলুদ */
-    .c-pun     { color: #111827; }  /* কালো */
+    .code-block {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
 
-    /* মোটা সবুজ উল্লম্ব ইনডেন্ট বার */
-    .indent-1 {
-      padding-left: 18px;
-      border-left: 5px solid #16a34a;
+    /* ভিডিওর স্টাইলে </ ... /> লাইন ও ডিম/হাইলাইট ভাব */
+    .tag-line {
+      position: relative;
+      display: inline-block;
+      color: #4b5563;
+      transition: color 0.25s ease;
     }
-    .indent-2 {
-      padding-left: 36px;
-      border-left: 5px solid #16a34a;
+
+    .tag-line .bracket {
+      color: #6b7280;
     }
+
+    .tag-line .content {
+      color: #374151;
+    }
+
+    /* সক্রিয় লাইন ও চলমান কার্সরের স্টাইল */
+    .tag-line.active .bracket {
+      color: #111827;
+    }
+
+    .tag-line.active .content {
+      color: #0f172a;
+      text-shadow: 0 0 1px rgba(17, 24, 39, 0.35);
+    }
+
+    .cursor-bar {
+      display: inline-block;
+      width: 2.5px;
+      height: 1.05em;
+      background-color: #111827;
+      vertical-align: -0.14em;
+      margin-left: 1px;
+      opacity: 0;
+      animation: blinkCursor 0.75s infinite;
+    }
+
+    .tag-line.active .cursor-bar {
+      opacity: 1;
+    }
+
+    @keyframes blinkCursor {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0.15; }
+    }
+
+    /* প্রতিটি ওয়ার্ড/অংশে আলাদা কোডিং শেড কালার */
+    .s-blue   { color: #0369a1; }
+    .s-amber  { color: #b45309; }
+    .s-green  { color: #15803d; }
+    .s-purple { color: #7e22ce; }
+    .s-red    { color: #b91c1c; }
+    .s-gold   { color: #ca8a04; }
   </style>
 </head>
 <body>
@@ -113,26 +150,52 @@
   <div class="stage">
     <div class="wall-code-viewport">
       <div class="marquee-container">
-        <div class="scrolling-code">
+        <div class="scrolling-code" id="scrollTrack">
 
-          <!-- প্রথম সেট (Block 1) -->
+          <!-- Block 1 -->
           <div class="code-block">
-            <div><span class="c-doctype">&lt;!DOCTYPE</span> <span class="c-attr">html</span><span class="c-doctype">&gt;</span></div>
-            <div><span class="c-tag">&lt;html</span> <span class="c-attr">lang</span><span class="c-eq">=</span><span class="c-val">"en"</span><span class="c-tag">&gt;</span></div>
-            <div class="indent-1"><span class="c-tag">&lt;head&gt;</span></div>
-            <div class="indent-2"><span class="c-tag">&lt;meta</span> <span class="c-attr">charset</span><span class="c-eq">=</span><span class="c-val">"UTF-8"</span><span class="c-tag">/&gt;</span></div>
-            <div class="indent-2"><span class="c-tag">&lt;title&gt;</span><span class="c-fn">Saroar</span> <span class="c-kw">Alam</span><span class="c-tag">&lt;/title&gt;</span></div>
-            <div class="indent-1"><span class="c-tag">&lt;/head&gt;</span></div>
-            <div class="indent-1"><span class="c-tag">&lt;body&gt;</span></div>
-            <div class="indent-2"><span class="c-kw">let</span> <span class="c-pun">you;</span></div>
-            <div class="indent-2"><span class="c-fn">function</span> <span class="c-tag">life</span><span class="c-pun">(){</span></div>
-            <div class="indent-2">&nbsp;<span class="c-val">if</span><span class="c-pun">(you !==</span> <span class="c-tag">"tired"</span><span class="c-pun">){</span></div>
-            <div class="indent-2">&nbsp;&nbsp;<span class="c-kw">return</span> <span class="c-val">"Keep coding"</span><span class="c-pun">;</span></div>
-            <div class="indent-2">&nbsp;&nbsp;<span class="c-pun">}</span><span class="c-doctype">else</span><span class="c-pun">{</span></div>
-            <div class="indent-2">&nbsp;&nbsp;&nbsp;<span class="c-kw">return</span> <span class="c-fn">"Take a rest"</span><span class="c-pun">;</span></div>
-            <div class="indent-2">&nbsp;&nbsp;<span class="c-pun">}</span></div>
-            <div class="indent-2"><span class="c-pun">}</span></div>
-            <div class="indent-2"><span class="c-fn">life</span><span class="c-pun">();</span></div>
-            <div class="indent-1"><span class="c-tag">&lt;/body&gt;</span></div>
-            <div><span class="c-tag">&lt;/html&gt;</span></div>
+            <div class="tag-line"><span class="bracket">&lt;/</span> <span class="content"><span class="s-blue">Ore</span> <span class="s-green">lal</span> <span class="s-amber">bondhu</span> <span class="s-purple">neel</span> <span class="s-red">bondhu</span></span> <span class="bracket">/&gt;</span><span class="cursor-bar"></span></div>
+            <div class="tag-line"><span class="bracket">&lt;/</span> <span class="content"><span class="s-gold">Rangila</span> <span class="s-blue">bondhu</span> <span class="s-green">re</span></span> <span class="bracket">/&gt;</span><span class="cursor-bar"></span></div>
+            <div class="tag-line"><span class="bracket">&lt;/</span> <span class="content"><span class="s-purple">Tore</span> <span class="s-amber">kon</span> <span class="s-red">name</span> <span class="s-blue">dakle</span></span> <span class="bracket">/&gt;</span><span class="cursor-bar"></span></div>
+            <div class="tag-line"><span class="bracket">&lt;/</span> <span class="content"><span class="s-green">More</span> <span class="s-gold">bhalobashbi</span> <span class="s-blue">re</span></span> <span class="bracket">/&gt;</span><span class="cursor-bar"></span></div>
+            <div class="tag-line"><span class="bracket">&lt;/</span> <span class="content"><span class="s-red">Ore</span> <span class="s-amber">jhal</span> <span class="s-purple">bondhu</span> <span class="s-green">nona</span> <span class="s-blue">bondhu</span></span> <span class="bracket">/&gt;</span><span class="cursor-bar"></span></div>
+            <div class="tag-line"><span class="bracket">&lt;/</span> <span class="content"><span class="s-gold">Mitha</span> <span class="s-blue">bondhu</span> <span class="s-red">re</span></span> <span class="bracket">/&gt;</span><span class="cursor-bar"></span></div>
+            <div class="tag-line"><span class="bracket">&lt;/</span> <span class="content"><span class="s-green">Tore</span> <span class="s-purple">kon</span> <span class="s-amber">name</span> <span class="s-blue">dakle</span></span> <span class="bracket">/&gt;</span><span class="cursor-bar"></span></div>
+            <div class="tag-line"><span class="bracket">&lt;/</span> <span class="content"><span class="s-blue">Mor</span> <span class="s-red">pashe</span> <span class="s-green">thakbi</span> <span class="s-gold">re</span></span> <span class="bracket">/&gt;</span><span class="cursor-bar"></span></div>
           </div>
+
+          <!-- Block 2 (গ্যাপ-মুক্ত অবিরাম স্ক্রলের জন্য ডুপ্লিকেট) -->
+          <div class="code-block" aria-hidden="true">
+            <div class="tag-line"><span class="bracket">&lt;/</span> <span class="content"><span class="s-blue">Ore</span> <span class="s-green">lal</span> <span class="s-amber">bondhu</span> <span class="s-purple">neel</span> <span class="s-red">bondhu</span></span> <span class="bracket">/&gt;</span><span class="cursor-bar"></span></div>
+            <div class="tag-line"><span class="bracket">&lt;/</span> <span class="content"><span class="s-gold">Rangila</span> <span class="s-blue">bondhu</span> <span class="s-green">re</span></span> <span class="bracket">/&gt;</span><span class="cursor-bar"></span></div>
+            <div class="tag-line"><span class="bracket">&lt;/</span> <span class="content"><span class="s-purple">Tore</span> <span class="s-amber">kon</span> <span class="s-red">name</span> <span class="s-blue">dakle</span></span> <span class="bracket">/&gt;</span><span class="cursor-bar"></span></div>
+            <div class="tag-line"><span class="bracket">&lt;/</span> <span class="content"><span class="s-green">More</span> <span class="s-gold">bhalobashbi</span> <span class="s-blue">re</span></span> <span class="bracket">/&gt;</span><span class="cursor-bar"></span></div>
+            <div class="tag-line"><span class="bracket">&lt;/</span> <span class="content"><span class="s-red">Ore</span> <span class="s-amber">jhal</span> <span class="s-purple">bondhu</span> <span class="s-green">nona</span> <span class="s-blue">bondhu</span></span> <span class="bracket">/&gt;</span><span class="cursor-bar"></span></div>
+            <div class="tag-line"><span class="bracket">&lt;/</span> <span class="content"><span class="s-gold">Mitha</span> <span class="s-blue">bondhu</span> <span class="s-red">re</span></span> <span class="bracket">/&gt;</span><span class="cursor-bar"></span></div>
+            <div class="tag-line"><span class="bracket">&lt;/</span> <span class="content"><span class="s-green">Tore</span> <span class="s-purple">kon</span> <span class="s-amber">name</span> <span class="s-blue">dakle</span></span> <span class="bracket">/&gt;</span><span class="cursor-bar"></span></div>
+            <div class="tag-line"><span class="bracket">&lt;/</span> <span class="content"><span class="s-blue">Mor</span> <span class="s-red">pashe</span> <span class="s-green">thakbi</span> <span class="s-gold">re</span></span> <span class="bracket">/&gt;</span><span class="cursor-bar"></span></div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const lines = document.querySelectorAll('.tag-line');
+    let idx = 0;
+
+    function highlightNextLine() {
+      lines.forEach((el) => el.classList.remove('active'));
+      if (lines.length > 0) {
+        lines[idx].classList.add('active');
+        idx = (idx + 1) % lines.length;
+      }
+    }
+
+    highlightNextLine();
+    setInterval(highlightNextLine, 1100);
+  </script>
+
+</body>
+</html>
