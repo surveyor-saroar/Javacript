@@ -65,7 +65,7 @@
       transition: transform 0.22s linear;
     }
 
-    /* ফন্ট সাইজ ১০% বড় করা হয়েছে + প্রতি লাইনের বাম পাশে আলাদা সবুজ দাগ */
+    /* ফন্ট সাইজ + প্রতি লাইনের বাম পাশে আলাদা সবুজ দাগ */
     .lyric-line {
       white-space: nowrap;
       font-size: clamp(14.3px, 2.18vh, 19.8px);
@@ -166,8 +166,8 @@
   <audio id="bgSong" src="hasanaudio.mp3" preload="auto"></audio>
 
   <script>
-    // টাইপিং স্পিড আগের চেয়ে ২০% বাড়ানো হয়েছে (0.5625 * 1.20 = 0.675)
-    const TYPING_SPEED_MULTIPLIER = 0.675;
+    // টাইপিং স্পিড আগের চেয়ে আরও ২৫% বাড়ানো হয়েছে (0.675 * 1.25 = 0.84375)
+    const TYPING_SPEED_MULTIPLIER = 0.84375;
 
     const lyricLinesData = [
       // ওপরের অংশ ভরা রাখার জন্য প্রি-লাইন (index 0 - 3)
@@ -411,7 +411,6 @@
       };
     });
 
-    // শুধু ১ থেকে ১৬ নম্বর লাইনের মোট অক্ষর গণনা
     const songLines = lineObjects.slice(START_LINE_INDEX, END_LINE_INDEX + 1);
     const totalSongChars = songLines.reduce((sum, item) => sum + item.fullText.length, 0);
 
@@ -471,7 +470,6 @@
     function syncWithAudio() {
       const duration = songEl.duration && isFinite(songEl.duration) ? songEl.duration : 41.5;
       const rawProgress = Math.min(1, Math.max(0, songEl.currentTime / duration));
-      // ২০% বাড়ানো টাইপিং স্পিড অনুযায়ী অগ্রগতি
       const adjustedProgress = Math.min(1, rawProgress * TYPING_SPEED_MULTIPLIER);
       const targetTypedChars = Math.floor(adjustedProgress * totalSongChars);
 
