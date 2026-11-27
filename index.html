@@ -65,17 +65,38 @@
       transition: transform 0.22s linear;
     }
 
-    /* ফন্ট সাইজ + প্রতি লাইনের বাম পাশে আলাদা সবুজ দাগ */
+    /* প্রতি লাইনের বাম পাশে আলাদা রঙের খাড়া দাগ ও টাইপ অনুযায়ী শেডিং */
     .lyric-line {
+      --bar-color: #16a34a;
       white-space: nowrap;
       font-size: clamp(14.3px, 2.18vh, 19.8px);
       font-weight: 700;
       line-height: 1.44;
       letter-spacing: -0.4px;
       padding-left: 11px;
-      border-left: 4px solid #16a34a;
+      border-left: 4px solid var(--bar-color);
       border-radius: 1px;
+      opacity: 0.42;
+      filter: saturate(0.75);
+      transition: opacity 0.25s ease, filter 0.25s ease, border-color 0.25s ease;
     }
+
+    /* লাইনে টাইপিং শুরু হলে বা শেষ হলে বাম পাশের কালার দাগের শেডিং উজ্জ্বল হবে */
+    .lyric-line.is-typing,
+    .lyric-line.is-done {
+      opacity: 1;
+      filter: saturate(1.22);
+      text-shadow: 0 0 1px rgba(15, 23, 42, 0.25);
+    }
+
+    /* প্রতি লাইনের বাম পাশের খাড়া দাগের আলাদা কালার শেড */
+    .bar-green  { --bar-color: #16a34a; }
+    .bar-blue   { --bar-color: #0284c7; }
+    .bar-red    { --bar-color: #dc2626; }
+    .bar-amber  { --bar-color: #d97706; }
+    .bar-purple { --bar-color: #7e22ce; }
+    .bar-teal   { --bar-color: #0d9488; }
+    .bar-gold   { --bar-color: #ca8a04; }
 
     /* এখনো টাইপ না হওয়া অংশ: হালকা শেড */
     .untyped {
@@ -166,8 +187,18 @@
   <audio id="bgSong" src="hasanaudio.mp3" preload="auto"></audio>
 
   <script>
-    // ১০০% মূল বেজলাইন স্পিড
-    const TYPING_SPEED_MULTIPLIER = 1.0;
+    // টাইপিং স্পিড আরও ৫% বাড়ানো হয়েছে (1.0 * 1.05 = 1.05)
+    const TYPING_SPEED_MULTIPLIER = 1.05;
+
+    const barPalette = [
+      "bar-green",
+      "bar-blue",
+      "bar-red",
+      "bar-amber",
+      "bar-purple",
+      "bar-teal",
+      "bar-gold"
+    ];
 
     const lyricLinesData = [
       // ওপরের অংশ ভরা রাখার জন্য প্রি-লাইন (index 0 - 3)
@@ -338,7 +369,7 @@
         { text: "dakle", cls: "sh-blue" },
         { text: " />", cls: "sh-red" }
       ],
-      // 16 (এখানেই ১৬ নম্বর লাইনে গান/টাইপিং শেষ হবে)
+      // 16
       [
         { text: "</ ", cls: "sh-green" },
         { text: "Mor ", cls: "sh-blue" },
@@ -391,8 +422,9 @@
     const playPauseBtn = document.getElementById("playPauseBtn");
 
     const lineObjects = lyricLinesData.map((tokens, idx) => {
+      const barCls = barPalette[idx % barPalette.length];
       const el = document.createElement("div");
-      el.className = "lyric-line";
+      el.className = `lyric-line ${barCls}`;
       trackEl.appendChild(el);
 
       const fullText = tokens.map((t) => t.text).join("");
@@ -443,9 +475,14 @@
         const typedHtml = buildColoredSegment(0, item.charIndex, "typed", item.charColors, item.fullText);
         const untypedHtml = buildColoredSegment(item.charIndex, item.fullText.length, "untyped", item.charColors, item.fullText);
 
+        item.el.classList.remove("is-typing", "is-done");
         if (idx === activeLineIdx) {
+          item.el.classList.add("is-typing");
           item.el.innerHTML = `${typedHtml}<span class="cursor"></span>${untypedHtml}`;
         } else {
+          if (item.charIndex >= item.fullText.length) {
+            item.el.classList.add("is-done");
+          }
           item.el.innerHTML = `${typedHtml}${untypedHtml}`;
         }
       });
