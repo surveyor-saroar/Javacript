@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Vertical Wall Code Scroll Animation</title>
-  <!-- JavaScript / Coding Monospace Font -->
-  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@600;700&display=swap" rel="stylesheet">
+  <title>Perfect Wall Perspective Code Animation</title>
+  <!-- বড় ও স্পষ্ট JavaScript / Coding মনোপেস ফন্ট -->
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@700&display=swap" rel="stylesheet">
   <style>
     * {
       margin: 0;
@@ -13,7 +13,6 @@
       box-sizing: border-box;
     }
 
-    /* ফুল-স্ক্রিন ডার্ক ব্যাকগ্রাউন্ড ও মাঝখানে ফ্রেম বসানো */
     body {
       background: #0b0f19;
       display: flex;
@@ -25,49 +24,53 @@
       font-family: 'Fira Code', Consolas, Monaco, monospace;
     }
 
-    /* মাঝখানে ভার্টিক্যাল ক্যানভাস (বর্ডার ছাড়া) ও ব্যাকগ্রাউন্ড ইমেজ */
+    /* মাঝখানে 9:16 ভার্টিক্যাল ক্যানভাস (বর্ডার ছাড়া) */
     .stage {
       position: relative;
       height: 100vh;
-      aspect-ratio: 9 / 16; /* ভার্টিক্যাল ফ্রেম */
+      aspect-ratio: 9 / 16;
       max-width: 100vw;
-      /* Jevascriptpicture.jpg / .png অথবা এক্সটেনশন ছাড়া Jevascriptpicture সাপোর্ট করবে */
       background-image: url('Jevascriptpicture.jpg'), url('Jevascriptpicture.png'), url('Jevascriptpicture');
       background-size: cover;
       background-position: center;
       background-repeat: no-repeat;
-      border: none;
-      outline: none;
       overflow: hidden;
+      /* দেয়ালের ভ্যানিশিং পয়েন্ট ঠিক মেয়েটির চোখের সমতলে (ডান দিকে 82%, উপর থেকে 44%) সেট করা */
+      perspective: 620px;
+      perspective-origin: 82% 44%;
     }
 
-    /* ইমেজের উপর লেখার এরিয়া: বাম 0.25in, উপর 1in, নিচ 1in, ডান দিকে দেয়ালের দৃশ্যমান অংশ পর্যন্ত */
+    /* দেয়ালের সাথে নিখুঁতভাবে মেশানো ৩ডি লেয়ার (কোনো rotateZ বা skew ছাড়া) */
     .wall-code-viewport {
       position: absolute;
       left: 0.25in;
       top: 1in;
       bottom: 1in;
-      right: 33%; /* ডান পাশের মেয়েটির আগ পর্যন্ত দেয়ালের দৃশ্যমান অংশ */
+      width: 72%;
       overflow: hidden;
-      /* দেয়ালের কোণের সাথে হালকা ৩ডি অ্যাঙ্গেল */
-      transform: perspective(700px) rotateY(16deg) rotateZ(-4deg) skewY(-5deg);
+      /* শুধুমাত্র Y-অক্ষে ঘোরানোয় খাড়া লাইন সোজা থাকবে এবং ওপর-নিচ প্রাকৃতিকভাবে মিলবে */
+      transform: rotateY(34deg);
       transform-origin: left center;
-      /* উপর ও নিচের 1in সীমানায় মসৃণ ফেড ইফেক্ট */
-      -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 10%, black 90%, transparent 100%);
-      mask-image: linear-gradient(to bottom, transparent 0%, black 10%, black 90%, transparent 100%);
+      /* দেয়ালের টেক্সচারের সাথে লেখা মিশিয়ে দেওয়ার ব্লেন্ড মোড */
+      mix-blend-mode: multiply;
+      opacity: 0.92;
+      /* উপর ও নিচের 1in সীমানায় মসৃণ ফেড মাস্ক */
+      -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 12%, black 88%, transparent 100%);
+      mask-image: linear-gradient(to bottom, transparent 0%, black 12%, black 88%, transparent 100%);
     }
 
-    /* নিচ থেকে ওপরে স্ক্রল হওয়া কোড */
+    /* বড় ফন্ট ও নিচ থেকে ওপরে স্ক্রল অ্যানিমেশন */
     .scrolling-code {
       display: flex;
       flex-direction: column;
-      gap: 10px;
-      font-size: clamp(12px, 1.9vh, 17px);
+      gap: 14px;
+      /* আগের চেয়ে অনেক বড় ফন্ট সাইজ */
+      font-size: clamp(20px, 3.1vh, 29px);
       font-weight: 700;
-      line-height: 1.5;
-      word-break: break-word;
-      text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.35);
-      animation: scrollUp 16s linear infinite;
+      line-height: 1.4;
+      letter-spacing: -0.5px;
+      text-shadow: 1px 1px 1px rgba(255, 255, 255, 0.25);
+      animation: scrollUp 18s linear infinite;
     }
 
     @keyframes scrollUp {
@@ -79,23 +82,24 @@
       }
     }
 
-    /* প্রতিটি ওয়ার্ডের জন্য আলাদা আলাদা শেড কালার (JavaScript Syntax Colors) */
-    .c-doctype { color: #9333ea; }  /* বেগুনি */
-    .c-tag     { color: #dc2626; }  /* গাঢ় লাল */
-    .c-attr    { color: #d97706; }  /* অ্যাম্বার / কমলা */
+    /* প্রতিটি ওয়ার্ডের জন্য রেফারেন্স ছবির রঙের সাথে মিলিয়ে শেড কালার */
+    .c-doctype { color: #7e22ce; }  /* গাঢ় বেগুনি */
+    .c-tag     { color: #b91c1c; }  /* গাঢ় লাল */
+    .c-attr    { color: #b45309; }  /* গাঢ় অ্যাম্বার */
     .c-eq      { color: #111827; }  /* চারকোল কালো */
     .c-val     { color: #15803d; }  /* গাঢ় সবুজ */
-    .c-kw      { color: #0284c7; }  /* উজ্জ্বল নীল */
-    .c-fn      { color: #ca8a04; }  /* গোল্ডেন ইয়েলো */
-    .c-pun     { color: #1e293b; }  /* ডার্ক স্লেট */
+    .c-kw      { color: #0369a1; }  /* গাঢ় নীল */
+    .c-fn      { color: #ca8a04; }  /* সোনালী হলুদ */
+    .c-pun     { color: #111827; }  /* কালো */
 
+    /* রেফারেন্স ছবির মতো মোটা সবুজ উল্লম্ব ইনডেন্ট বার */
     .indent-1 {
-      padding-left: 14px;
-      border-left: 2.5px solid #16a34a;
+      padding-left: 18px;
+      border-left: 5px solid #16a34a;
     }
     .indent-2 {
-      padding-left: 28px;
-      border-left: 2.5px solid #0284c7;
+      padding-left: 36px;
+      border-left: 5px solid #16a34a;
     }
   </style>
 </head>
@@ -120,19 +124,11 @@
 
         <div class="indent-2">
           <span class="c-tag">&lt;meta</span>
-          <span class="c-attr">charset</span><span class="c-eq">=</span><span class="c-val">"UTF-8"</span>
-          <span class="c-tag">/&gt;</span>
+          <span class="c-attr">charset</span><span class="c-eq">=</span><span class="c-val">"UTF-8"</span><span class="c-tag">/&gt;</span>
         </div>
 
         <div class="indent-2">
-          <span class="c-tag">&lt;meta</span>
-          <span class="c-attr">name</span><span class="c-eq">=</span><span class="c-val">"viewport"</span>
-          <span class="c-attr">content</span><span class="c-eq">=</span><span class="c-val">"width=device-width, initial-scale=1.0"</span>
-          <span class="c-tag">/&gt;</span>
-        </div>
-
-        <div class="indent-2">
-          <span class="c-tag">&lt;title&gt;</span><span class="c-fn">Saroar</span> <span class="c-kw">Alam</span> <span class="c-val">Saboj</span><span class="c-tag">&lt;/title&gt;</span>
+          <span class="c-tag">&lt;title&gt;</span><span class="c-fn">Saroar</span> <span class="c-kw">Alam</span><span class="c-tag">&lt;/title&gt;</span>
         </div>
 
         <div class="indent-1">
@@ -144,35 +140,31 @@
         </div>
 
         <div class="indent-2">
-          <span class="c-tag">&lt;script&gt;</span>
-        </div>
-
-        <div class="indent-2">
           <span class="c-kw">let</span> <span class="c-pun">you;</span>
         </div>
 
         <div class="indent-2">
-          <span class="c-fn">function</span> <span class="c-tag">life</span><span class="c-pun">() {</span>
+          <span class="c-fn">function</span> <span class="c-tag">life</span><span class="c-pun">(){</span>
         </div>
 
         <div class="indent-2">
-          &nbsp;&nbsp;<span class="c-kw">if</span> <span class="c-pun">(you !==</span> <span class="c-tag">"tired"</span><span class="c-pun">) {</span>
+          &nbsp;<span class="c-val">if</span><span class="c-pun">(you !==</span> <span class="c-tag">"tired"</span><span class="c-pun">){</span>
         </div>
 
         <div class="indent-2">
-          &nbsp;&nbsp;&nbsp;&nbsp;<span class="c-kw">return</span> <span class="c-val">"Keep coding"</span><span class="c-pun">;</span>
+          &nbsp;&nbsp;<span class="c-kw">return</span> <span class="c-val">"Keep coding"</span><span class="c-pun">;</span>
         </div>
 
         <div class="indent-2">
-          &nbsp;&nbsp;<span class="c-pun">}</span> <span class="c-doctype">else</span> <span class="c-pun">{</span>
+          &nbsp;<span class="c-pun">}</span><span class="c-doctype">else</span><span class="c-pun">{</span>
         </div>
 
         <div class="indent-2">
-          &nbsp;&nbsp;&nbsp;&nbsp;<span class="c-kw">return</span> <span class="c-fn">"Take a rest"</span><span class="c-pun">;</span>
+          &nbsp;&nbsp;<span class="c-kw">return</span> <span class="c-fn">"Take a rest"</span><span class="c-pun">;</span>
         </div>
 
         <div class="indent-2">
-          &nbsp;&nbsp;<span class="c-pun">}</span>
+          &nbsp;<span class="c-pun">}</span>
         </div>
 
         <div class="indent-2">
@@ -181,10 +173,6 @@
 
         <div class="indent-2">
           <span class="c-fn">life</span><span class="c-pun">();</span>
-        </div>
-
-        <div class="indent-2">
-          <span class="c-tag">&lt;/script&gt;</span>
         </div>
 
         <div class="indent-1">
