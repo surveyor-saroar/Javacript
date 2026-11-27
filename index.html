@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Perfect Wall Perspective Code Animation</title>
+  <title>Continuous Wall Code Scroll Animation</title>
   <!-- বড় ও স্পষ্ট JavaScript / Coding মনোপেস ফন্ট -->
   <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@700&display=swap" rel="stylesheet">
   <style>
@@ -35,12 +35,12 @@
       background-position: center;
       background-repeat: no-repeat;
       overflow: hidden;
-      /* দেয়ালের ভ্যানিশিং পয়েন্ট ঠিক মেয়েটির চোখের সমতলে (ডান দিকে 82%, উপর থেকে 44%) সেট করা */
+      /* দেয়ালের ভ্যানিশিং পয়েন্ট ঠিক মেয়েটির চোখের সমতলে */
       perspective: 620px;
       perspective-origin: 82% 44%;
     }
 
-    /* দেয়ালের সাথে নিখুঁতভাবে মেশানো ৩ডি লেয়ার (কোনো rotateZ বা skew ছাড়া) */
+    /* দেয়ালের সাথে নিখুঁতভাবে মেশানো ৩ডি লেয়ার */
     .wall-code-viewport {
       position: absolute;
       left: 0.25in;
@@ -48,10 +48,8 @@
       bottom: 1in;
       width: 72%;
       overflow: hidden;
-      /* শুধুমাত্র Y-অক্ষে ঘোরানোয় খাড়া লাইন সোজা থাকবে এবং ওপর-নিচ প্রাকৃতিকভাবে মিলবে */
       transform: rotateY(34deg);
       transform-origin: left center;
-      /* দেয়ালের টেক্সচারের সাথে লেখা মিশিয়ে দেওয়ার ব্লেন্ড মোড */
       mix-blend-mode: multiply;
       opacity: 0.92;
       /* উপর ও নিচের 1in সীমানায় মসৃণ ফেড মাস্ক */
@@ -59,30 +57,36 @@
       mask-image: linear-gradient(to bottom, transparent 0%, black 12%, black 88%, transparent 100%);
     }
 
-    /* বড় ফন্ট ও নিচ থেকে ওপরে স্ক্রল অ্যানিমেশন */
+    /* একটানা নিচ থেকে ওপরে উঠে পুরোপুরি শেষ হওয়ার অ্যানিমেশন */
     .scrolling-code {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 0;
       display: flex;
       flex-direction: column;
       gap: 14px;
-      /* আগের চেয়ে অনেক বড় ফন্ট সাইজ */
       font-size: clamp(20px, 3.1vh, 29px);
       font-weight: 700;
       line-height: 1.4;
       letter-spacing: -0.5px;
       text-shadow: 1px 1px 1px rgba(255, 255, 255, 0.25);
-      animation: scrollUp 18s linear infinite;
+      /* নিচের সীমানার বাইরে থেকে শুরু হয়ে ওপরের সীমানা পার হয়ে সম্পূর্ণ শেষ হবে */
+      animation: continuousScrollUp 16s linear infinite;
     }
 
-    @keyframes scrollUp {
+    @keyframes continuousScrollUp {
       0% {
-        transform: translateY(100%);
+        top: 100%;
+        transform: translateY(0);
       }
       100% {
+        top: 0;
         transform: translateY(-100%);
       }
     }
 
-    /* প্রতিটি ওয়ার্ডের জন্য রেফারেন্স ছবির রঙের সাথে মিলিয়ে শেড কালার */
+    /* প্রতিটি ওয়ার্ডের জন্য আলাদা আলাদা শেড কালার */
     .c-doctype { color: #7e22ce; }  /* গাঢ় বেগুনি */
     .c-tag     { color: #b91c1c; }  /* গাঢ় লাল */
     .c-attr    { color: #b45309; }  /* গাঢ় অ্যাম্বার */
@@ -156,15 +160,15 @@
         </div>
 
         <div class="indent-2">
-          &nbsp;<span class="c-pun">}</span><span class="c-doctype">else</span><span class="c-pun">{</span>
+          &nbsp;&nbsp;<span class="c-pun">}</span><span class="c-doctype">else</span><span class="c-pun">{</span>
         </div>
 
         <div class="indent-2">
-          &nbsp;&nbsp;<span class="c-kw">return</span> <span class="c-fn">"Take a rest"</span><span class="c-pun">;</span>
+          &nbsp;&nbsp;&nbsp;<span class="c-kw">return</span> <span class="c-fn">"Take a rest"</span><span class="c-pun">;</span>
         </div>
 
         <div class="indent-2">
-          &nbsp;<span class="c-pun">}</span>
+          &nbsp;&nbsp;<span class="c-pun">}</span>
         </div>
 
         <div class="indent-2">
