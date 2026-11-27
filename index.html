@@ -166,7 +166,9 @@
   <audio id="bgSong" src="hasanaudio.mp3" preload="auto"></audio>
 
   <script>
-    // ওপরের স্ক্রিন ভরা রাখার জন্য মুখড়ার প্রি-লাইন + ১-১৬ লাইন + গানের বাকি অংশ
+    // টাইপিং স্পিড আগের চেয়ে আরও ২৫% কমানো হয়েছে (0.75 * 0.75 = 0.5625)
+    const TYPING_SPEED_MULTIPLIER = 0.5625;
+
     const lyricLinesData = [
       // ওপরের অংশ ভরা রাখার জন্য প্রি-লাইন (index 0 - 3)
       [
@@ -202,7 +204,7 @@
         { text: " />", cls: "sh-slate" }
       ],
 
-      // === এখান থেকে (index 4) স্ক্রিনের মাঝখানে কার্সর প্রস্তুত থাকবে ===
+      // === এখান থেকে (index 4) স্ক্রিনের মাঝখানে কার্সর প্রস্তুত থাকবে (১ থেকে ১৬ লাইন) ===
       // 1
       [
         { text: "</ ", cls: "sh-slate" },
@@ -336,7 +338,7 @@
         { text: "dakle", cls: "sh-blue" },
         { text: " />", cls: "sh-slate" }
       ],
-      // 16
+      // 16 (এখানেই ১৬ নম্বর লাইনে গান/টাইপিং শেষ হবে)
       [
         { text: "</ ", cls: "sh-slate" },
         { text: "Mor ", cls: "sh-blue" },
@@ -346,38 +348,7 @@
         { text: " />", cls: "sh-slate" }
       ],
 
-      // === গানের বাকি অংশ ===
-      [
-        { text: "</ ", cls: "sh-slate" },
-        { text: "Ami ", cls: "sh-purple" },
-        { text: "tomay ", cls: "sh-blue" },
-        { text: "bhalobashi ", cls: "sh-red" },
-        { text: "bondhu", cls: "sh-green" },
-        { text: " />", cls: "sh-slate" }
-      ],
-      [
-        { text: "</ ", cls: "sh-slate" },
-        { text: "Jiboner ", cls: "sh-amber" },
-        { text: "cheyeo ", cls: "sh-teal" },
-        { text: "beshi,", cls: "sh-gold" },
-        { text: " />", cls: "sh-slate" }
-      ],
-      [
-        { text: "</ ", cls: "sh-slate" },
-        { text: "Tumi ", cls: "sh-blue" },
-        { text: "chara ", cls: "sh-red" },
-        { text: "ei ", cls: "sh-purple" },
-        { text: "ontore", cls: "sh-green" },
-        { text: " />", cls: "sh-slate" }
-      ],
-      [
-        { text: "</ ", cls: "sh-slate" },
-        { text: "Keu ", cls: "sh-gold" },
-        { text: "nei ", cls: "sh-amber" },
-        { text: "ar ", cls: "sh-teal" },
-        { text: "pashe.", cls: "sh-blue" },
-        { text: " />", cls: "sh-slate" }
-      ],
+      // === স্ক্রিন সুন্দর দেখার জন্য নিচের অতিরিক্ত অংশ (টাইপিং ১৬ নম্বর লাইনে শেষ হবে) ===
       [
         { text: "</ ", cls: "sh-slate" },
         { text: "Ore ", cls: "sh-blue" },
@@ -408,42 +379,11 @@
         { text: "bhalobashbi ", cls: "sh-gold" },
         { text: "re.", cls: "sh-blue" },
         { text: " />", cls: "sh-slate" }
-      ],
-      [
-        { text: "</ ", cls: "sh-slate" },
-        { text: "Ore ", cls: "sh-red" },
-        { text: "jhal ", cls: "sh-amber" },
-        { text: "bondhu ", cls: "sh-purple" },
-        { text: "nona ", cls: "sh-green" },
-        { text: "bondhu", cls: "sh-blue" },
-        { text: " />", cls: "sh-slate" }
-      ],
-      [
-        { text: "</ ", cls: "sh-slate" },
-        { text: "Mitha ", cls: "sh-gold" },
-        { text: "bondhu ", cls: "sh-teal" },
-        { text: "re,", cls: "sh-red" },
-        { text: " />", cls: "sh-slate" }
-      ],
-      [
-        { text: "</ ", cls: "sh-slate" },
-        { text: "Tore ", cls: "sh-green" },
-        { text: "kon ", cls: "sh-purple" },
-        { text: "name ", cls: "sh-amber" },
-        { text: "dakle", cls: "sh-blue" },
-        { text: " />", cls: "sh-slate" }
-      ],
-      [
-        { text: "</ ", cls: "sh-slate" },
-        { text: "Mor ", cls: "sh-blue" },
-        { text: "pashe ", cls: "sh-red" },
-        { text: "thakbi ", cls: "sh-green" },
-        { text: "re.", cls: "sh-gold" },
-        { text: " />", cls: "sh-slate" }
       ]
     ];
 
-    const START_LINE_INDEX = 4; // "Ore lal bondhu neel bondhu"
+    const START_LINE_INDEX = 4;  // 1 নম্বর লাইন: "Ore lal bondhu neel bondhu"
+    const END_LINE_INDEX = 19;   // 16 নম্বর লাইন: "Mor pashe thakbi re."
 
     const trackEl = document.getElementById("lyricsTrack");
     const viewportEl = document.getElementById("viewport");
@@ -471,8 +411,9 @@
       };
     });
 
-    const activeLines = lineObjects.slice(START_LINE_INDEX);
-    const totalCharsToType = activeLines.reduce((sum, item) => sum + item.fullText.length, 0);
+    // শুধু ১ থেকে ১৬ নম্বর লাইনের মোট অক্ষর গণনা
+    const songLines = lineObjects.slice(START_LINE_INDEX, END_LINE_INDEX + 1);
+    const totalSongChars = songLines.reduce((sum, item) => sum + item.fullText.length, 0);
 
     function escapeHtml(ch) {
       return ch
@@ -511,8 +452,7 @@
       });
     }
 
-    // কার্সর/সক্রিয় লাইনকে স্ক্রিনের ঠিক মাঝখানে (50%) রেখে লেখাগুলো ওপরে স্ক্রল করানো
-    function keepCursorCentered(lineIdx, charRatio = 0) {
+    function keepCursorCentered(lineIdx) {
       const targetEl = lineObjects[lineIdx]?.el;
       if (!targetEl) return;
       const viewportHeight = viewportEl.clientHeight;
@@ -521,47 +461,51 @@
       trackEl.style.transform = `translateY(${desiredTranslateY}px)`;
     }
 
-    // শুরুতে "Ore lal bondhu neel bondhu" লাইনটি মাঝখানে রেখে কার্সর রেডি রাখা
     renderLines(START_LINE_INDEX);
     requestAnimationFrame(() => {
-      keepCursorCentered(START_LINE_INDEX, 0);
+      keepCursorCentered(START_LINE_INDEX);
     });
 
     let rafId = null;
 
     function syncWithAudio() {
       const duration = songEl.duration && isFinite(songEl.duration) ? songEl.duration : 41.5;
-      const progress = Math.min(1, Math.max(0, songEl.currentTime / duration));
-      const targetTypedChars = Math.floor(progress * totalCharsToType);
+      const rawProgress = Math.min(1, Math.max(0, songEl.currentTime / duration));
+      // আগের চেয়ে আরও ২৫% কম স্পিড
+      const slowedProgress = Math.min(1, rawProgress * TYPING_SPEED_MULTIPLIER);
+      const targetTypedChars = Math.floor(slowedProgress * totalSongChars);
 
       let remaining = targetTypedChars;
       let currentActiveLine = START_LINE_INDEX;
-      let charRatio = 0;
 
-      for (let i = START_LINE_INDEX; i < lineObjects.length; i++) {
+      for (let i = START_LINE_INDEX; i <= END_LINE_INDEX; i++) {
         const len = lineObjects[i].fullText.length;
         if (remaining >= len) {
           lineObjects[i].charIndex = len;
           remaining -= len;
-          currentActiveLine = Math.min(lineObjects.length - 1, i + 1);
-          charRatio = 0;
+          currentActiveLine = i < END_LINE_INDEX ? i + 1 : END_LINE_INDEX;
         } else {
           lineObjects[i].charIndex = remaining;
           currentActiveLine = i;
-          charRatio = len > 0 ? remaining / len : 0;
           remaining = 0;
           break;
         }
       }
 
-      if (progress >= 1 || songEl.ended) {
+      const finishedSixteenLines = targetTypedChars >= totalSongChars || songEl.ended;
+
+      if (finishedSixteenLines) {
+        for (let i = START_LINE_INDEX; i <= END_LINE_INDEX; i++) {
+          lineObjects[i].charIndex = lineObjects[i].fullText.length;
+        }
         renderLines(-1);
+        keepCursorCentered(END_LINE_INDEX);
         playPauseBtn.textContent = "↻ Replay";
         return;
       }
 
       renderLines(currentActiveLine);
-      keepCursorCentered(currentActiveLine, charRatio);
+      keepCursorCentered(currentActiveLine);
 
       if (!songEl.paused) {
         rafId = requestAnimationFrame(syncWithAudio);
@@ -594,7 +538,11 @@
 
     songEl.addEventListener("ended", () => {
       cancelAnimationFrame(rafId);
+      for (let i = START_LINE_INDEX; i <= END_LINE_INDEX; i++) {
+        lineObjects[i].charIndex = lineObjects[i].fullText.length;
+      }
       renderLines(-1);
+      keepCursorCentered(END_LINE_INDEX);
       playPauseBtn.textContent = "↻ Replay";
     });
   </script>
