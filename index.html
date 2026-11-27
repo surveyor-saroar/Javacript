@@ -45,7 +45,7 @@
       top: 0;
       left: 0;
       right: 0;
-      height: 135px;
+      height: 125px;
       background:
         radial-gradient(ellipse at 50% 0%, rgba(255, 250, 220, 0.52) 0%, rgba(255, 224, 130, 0.18) 45%, transparent 78%),
         linear-gradient(to bottom, rgba(255, 255, 255, 0.22), transparent);
@@ -53,7 +53,7 @@
       z-index: 8;
     }
 
-    /* ওপরের লাইটিংয়ের নিচে ছোট গ্রে-কালার স্ক্রিনে সার্কেল ছবি + ডান পাশে নাম */
+    /* ওপরের লাইটিংয়ের নিচে ছোট গ্রে-কালার কার্ড */
     .profile-header-box {
       position: absolute;
       top: 52px;
@@ -61,54 +61,79 @@
       transform: translateX(-50%);
       display: flex;
       align-items: center;
-      gap: 10px;
-      padding: 6px 13px 6px 7px;
-      background: rgba(100, 116, 139, 0.76);
+      gap: 7px;
+      padding: 4px 10px 4px 5px;
+      background: rgba(100, 116, 139, 0.78);
       border: 1px solid rgba(255, 255, 255, 0.28);
-      border-radius: 999px;
-      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.28);
+      border-radius: 9px;
+      box-shadow: 0 5px 14px rgba(15, 23, 42, 0.26);
       backdrop-filter: blur(5px);
       overflow: hidden;
+      opacity: 0;
       z-index: 15;
     }
 
-    /* সাদা ফ্লাশ ওভারলে */
-    .white-flash-overlay {
+    .profile-header-box.animate-badge {
+      animation: boxFadeAppear 0.25s ease-out 3s forwards;
+    }
+
+    @keyframes boxFadeAppear {
+      0% { opacity: 0; }
+      100% { opacity: 1; }
+    }
+
+    .thin-white-sweep {
       position: absolute;
-      inset: 0;
-      background: #ffffff;
+      top: -25%;
+      bottom: -25%;
+      left: -35%;
+      width: 4px;
+      background: linear-gradient(
+        to bottom,
+        transparent 0%,
+        rgba(255, 255, 255, 0.92) 30%,
+        rgba(255, 255, 255, 1) 50%,
+        rgba(255, 255, 255, 0.92) 70%,
+        transparent 100%
+      );
+      box-shadow: 0 0 8px 2px rgba(255, 255, 255, 0.85);
+      transform: skewX(-24deg);
       opacity: 0;
       pointer-events: none;
-      border-radius: inherit;
+      z-index: 25;
     }
 
-    .profile-header-box.animate-badge .white-flash-overlay {
-      animation: whiteFlashSweep 0.65s ease-out 0.35s forwards;
+    .profile-header-box.animate-badge .thin-white-sweep {
+      animation: thinWhiteSweepLoop 2.2s ease-in-out 3.45s infinite;
     }
 
-    @keyframes whiteFlashSweep {
+    @keyframes thinWhiteSweepLoop {
       0% {
+        left: -20%;
         opacity: 0;
       }
-      35% {
-        opacity: 0.92;
+      15% {
+        opacity: 0.95;
+      }
+      85% {
+        opacity: 0.95;
       }
       100% {
+        left: 118%;
         opacity: 0;
       }
     }
 
-    /* ছোট সার্কেল ছবির কন্টেইনার */
     .avatar-circle {
-      width: 40px;
-      height: 40px;
-      border-radius: 50%;
+      width: 30px;
+      height: 30px;
+      border-radius: 6px;
       overflow: hidden;
-      border: 2px solid #f8fafc;
+      border: 1.5px solid #f8fafc;
       background: #cbd5e1;
       flex-shrink: 0;
-      transform: scale(0);
       opacity: 0;
+      transform: scale(0.75);
     }
 
     .avatar-circle img {
@@ -118,52 +143,70 @@
       display: block;
     }
 
-    /* প্রথমে পপ-আপ হয়ে ছবি আসবে */
     .profile-header-box.animate-badge .avatar-circle {
-      animation: avatarPopUp 0.38s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+      animation: photoFadeAndPop 0.35s cubic-bezier(0.22, 1, 0.36, 1) 3s forwards;
     }
 
-    @keyframes avatarPopUp {
+    @keyframes photoFadeAndPop {
       0% {
-        transform: scale(0.15);
         opacity: 0;
+        transform: scale(0.72);
       }
       75% {
-        transform: scale(1.12);
         opacity: 1;
+        transform: scale(1.06);
       }
       100% {
-        transform: scale(1);
         opacity: 1;
+        transform: scale(1);
       }
     }
 
-    /* ছবির ডান পাশে নাম: saroar alam / saboj */
-    .profile-name-text {
-      color: #f8fafc;
-      font-size: clamp(11px, 1.55vh, 13.5px);
-      font-weight: 700;
-      letter-spacing: -0.2px;
-      white-space: nowrap;
+    .profile-name-group {
+      display: flex;
+      align-items: center;
+      gap: 4px;
       opacity: 0;
-      transform: translateX(-8px);
-      text-shadow: 0 1px 2px rgba(15, 23, 42, 0.45);
+      transform-origin: left center;
+      transform: scaleX(0) scaleY(0.85);
     }
 
-    /* ছবি আসার 0.2s পর ডান পাশে নাম আসবে */
-    .profile-header-box.animate-badge .profile-name-text {
-      animation: nameSlideIn 0.35s ease-out 0.2s forwards;
+    .profile-header-box.animate-badge .profile-name-group {
+      animation: expandRightFromPhoto 0.42s cubic-bezier(0.22, 1, 0.36, 1) 3.3s forwards;
     }
 
-    @keyframes nameSlideIn {
+    @keyframes expandRightFromPhoto {
       0% {
         opacity: 0;
-        transform: translateX(-8px);
+        transform-origin: left center;
+        transform: scaleX(0) scaleY(0.85);
+      }
+      65% {
+        opacity: 1;
+        transform-origin: left center;
+        transform: scaleX(1.05) scaleY(1.02);
       }
       100% {
         opacity: 1;
-        transform: translateX(0);
+        transform-origin: left center;
+        transform: scaleX(1) scaleY(1);
       }
+    }
+
+    .fb-clear-icon {
+      width: 13px;
+      height: 13px;
+      flex-shrink: 0;
+      display: block;
+    }
+
+    .profile-name-text {
+      color: #f8fafc;
+      font-size: clamp(9.5px, 1.32vh, 11.5px);
+      font-weight: 700;
+      letter-spacing: -0.25px;
+      white-space: nowrap;
+      text-shadow: 0 1px 2px rgba(15, 23, 42, 0.45);
     }
 
     /* দেয়ালের কোণের সাথে মেশানো ৩ডি এরিয়া */
@@ -192,7 +235,7 @@
       transition: transform 0.22s linear;
     }
 
-    /* প্রতি লাইনের বাম পাশে আলাদা রঙের খাড়া দাগ ও টাইপ অনুযায়ী শেডিং */
+    /* ডিফল্টভাবে নিচের/অপেক্ষমাণ লাইনগুলো ২০% অপাসিটিতে থাকবে */
     .lyric-line {
       --bar-color: #16a34a;
       white-space: nowrap;
@@ -203,11 +246,12 @@
       padding-left: 11px;
       border-left: 4px solid var(--bar-color);
       border-radius: 1px;
-      opacity: 0.42;
-      filter: saturate(0.75);
+      opacity: 0.2;
+      filter: saturate(0.7);
       transition: opacity 0.25s ease, filter 0.25s ease, border-color 0.25s ease;
     }
 
+    /* কার্সরের সামনে/সক্রিয় লাইন বা টাইপ হয়ে যাওয়া লাইন ১০০% অপাসিটিতে দেখাবে */
     .lyric-line.is-typing,
     .lyric-line.is-done {
       opacity: 1;
@@ -223,11 +267,13 @@
     .bar-teal   { --bar-color: #0d9488; }
     .bar-gold   { --bar-color: #ca8a04; }
 
+    /* কার্সরের সামনে/এখনো টাইপ না হওয়া অংশ ২০% অপাসিটি */
     .untyped {
-      opacity: 0.35;
-      filter: saturate(0.8);
+      opacity: 0.2;
+      filter: saturate(0.75);
     }
 
+    /* টাইপ হয়ে যাওয়া অংশ ১০০% অপাসিটি ও উজ্জ্বল শেড */
     .typed {
       opacity: 1;
       filter: saturate(1.2);
@@ -298,7 +344,7 @@
   <div class="stage" id="stage">
     <div class="top-lighting"></div>
 
-    <!-- ওপরের লাইটিংয়ের নিচে গ্রে-কালার স্ক্রিনে সার্কেল ছবি ও ডান পাশে নাম -->
+    <!-- ওপরের লাইটিংয়ের নিচে ছোট গ্রে-কালার কার্ড -->
     <div class="profile-header-box" id="profileHeaderBox">
       <div class="avatar-circle">
         <img
@@ -307,8 +353,17 @@
           onerror="this.onerror=null; this.src='saroar01.jpg';"
         />
       </div>
-      <div class="profile-name-text">saroar alam / saboj</div>
-      <div class="white-flash-overlay"></div>
+      <div class="profile-name-group">
+        <svg class="fb-clear-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="11" fill="#1877F2" />
+          <path
+            fill="#FFFFFF"
+            d="M15.12 13.15l.38-2.45h-2.35V9.11c0-.67.33-1.32 1.38-1.32h1.07V5.7s-.97-.17-1.9-.17c-1.94 0-3.2 1.17-3.2 3.3V10.7H8.35v2.45h2.15v5.92c.43.07.87.1 1.32.1s.89-.03 1.32-.1v-5.92h1.8z"
+          />
+        </svg>
+        <span class="profile-name-text">saroar alam / saboj</span>
+      </div>
+      <div class="thin-white-sweep"></div>
     </div>
 
     <div class="wall-code-viewport" id="viewport">
