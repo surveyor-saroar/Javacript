@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Hasan Wall Typewriter Lyric Animation</title>
   <!-- JavaScript / Code Monospace Font -->
-  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@600;700;800&display=swap" rel="stylesheet">
   <style>
     * {
       margin: 0;
@@ -210,7 +210,6 @@
       overflow: hidden;
       transform: rotateY(34deg);
       transform-origin: left center;
-      mix-blend-mode: multiply;
       -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 10%, black 90%, transparent 100%);
       mask-image: linear-gradient(to bottom, transparent 0%, black 10%, black 90%, transparent 100%);
     }
@@ -246,8 +245,7 @@
     .lyric-line.is-typing,
     .lyric-line.is-done {
       opacity: 1;
-      filter: saturate(1.22);
-      text-shadow: 0 0 1px rgba(15, 23, 42, 0.25);
+      filter: saturate(1.15);
     }
 
     .bar-green  { --bar-color: #16a34a; }
@@ -261,14 +259,15 @@
     /* এখনো টাইপ না হওয়া অংশ ৫০% অপাসিটি */
     .untyped {
       opacity: 0.5;
-      filter: saturate(0.82);
+      filter: saturate(0.85);
     }
 
-    /* কার্সর টাইপ করা অংশ ১০০% অপাসিটি ও উজ্জ্বল শেড */
+    /* টাইপিং হয়ে যাওয়া লেখাগুলোর কালার সাদা ও বোল্ড হবে */
     .typed {
+      color: #ffffff !important;
+      font-weight: 800;
       opacity: 1;
-      filter: saturate(1.2);
-      text-shadow: 0 0 1px rgba(15, 23, 42, 0.28);
+      text-shadow: 0 1px 4px rgba(15, 23, 42, 0.72), 0 0 1px rgba(0, 0, 0, 0.55);
     }
 
     .sh-blue   { color: #0369a1; }
@@ -280,13 +279,16 @@
     .sh-gold   { color: #ca8a04; }
     .sh-slate  { color: #1e293b; }
 
+    /* সায়ান রঙের মোটা ব্লিংকিং কার্সর */
     .cursor {
       display: inline-block;
-      width: 2.5px;
-      height: 1.08em;
-      background-color: #0f172a;
-      vertical-align: -0.15em;
-      margin: 0 1px;
+      width: 6.5px;
+      height: 1.12em;
+      background-color: #22d3ee;
+      border-radius: 1.5px;
+      box-shadow: 0 0 8px rgba(34, 211, 238, 0.9), 0 0 3px rgba(6, 182, 212, 0.8);
+      vertical-align: -0.17em;
+      margin: 0 2px;
       animation: blink 0.7s steps(1) infinite;
     }
 
@@ -345,7 +347,7 @@
     ];
 
     const lyricLinesData = [
-      // ওপরের অংশ ভরা রাখার জন্য প্রি-লাইন (index 0 - 3)
+      // ওপরের অংশ ভরা রাখার জন্য প্রি-লাইন (index 0 - 3) রাখা হলো
       [
         { text: "</ ", cls: "sh-purple" },
         { text: "Ore ", cls: "sh-red" },
@@ -521,39 +523,6 @@
         { text: "thakbi ", cls: "sh-teal" },
         { text: "re.", cls: "sh-gold" },
         { text: " />", cls: "sh-green" }
-      ],
-
-      // === স্ক্রিন সুন্দর দেখার জন্য নিচের অতিরিক্ত অংশ ===
-      [
-        { text: "</ ", cls: "sh-purple" },
-        { text: "Ore ", cls: "sh-blue" },
-        { text: "lal ", cls: "sh-red" },
-        { text: "bondhu ", cls: "sh-amber" },
-        { text: "neel ", cls: "sh-teal" },
-        { text: "bondhu", cls: "sh-green" },
-        { text: " />", cls: "sh-purple" }
-      ],
-      [
-        { text: "</ ", cls: "sh-blue" },
-        { text: "Rongila ", cls: "sh-gold" },
-        { text: "bondhu ", cls: "sh-purple" },
-        { text: "re,", cls: "sh-red" },
-        { text: " />", cls: "sh-blue" }
-      ],
-      [
-        { text: "</ ", cls: "sh-green" },
-        { text: "Tore ", cls: "sh-purple" },
-        { text: "kon ", cls: "sh-amber" },
-        { text: "name ", cls: "sh-teal" },
-        { text: "dakle", cls: "sh-blue" },
-        { text: " />", cls: "sh-green" }
-      ],
-      [
-        { text: "</ ", cls: "sh-red" },
-        { text: "More ", cls: "sh-green" },
-        { text: "bhalobashbi ", cls: "sh-gold" },
-        { text: "re.", cls: "sh-blue" },
-        { text: " />", cls: "sh-red" }
       ]
     ];
 
