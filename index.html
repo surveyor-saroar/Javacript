@@ -40,6 +40,40 @@
       cursor: pointer;
     }
 
+    /* দাঁড়িয়ে থাকা লোকটির ফুল বডিতে ৫ সেকেন্ড পরপর সাদা ক্যামেরা ফ্ল্যাশ ফ্লিকার ওভারলে */
+    .body-camera-flash {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse at 64% 48%, rgba(255, 255, 255, 0.92) 0%, rgba(255, 255, 255, 0.58) 38%, rgba(255, 255, 255, 0.16) 72%, transparent 100%);
+      opacity: 0;
+      pointer-events: none;
+      mix-blend-mode: screen;
+      z-index: 5;
+    }
+
+    .stage.body-flash-active .body-camera-flash {
+      animation: cameraBodyFlashFlicker 0.42s ease-out forwards;
+    }
+
+    @keyframes cameraBodyFlashFlicker {
+      0% {
+        opacity: 0;
+      }
+      18% {
+        opacity: 0.96;
+      }
+      38% {
+        opacity: 0.28;
+      }
+      62% {
+        opacity: 0.88;
+      }
+      100% {
+        opacity: 0;
+      }
+    }
+
     /* ওপরের লাইটিং প্রভাব */
     .top-lighting {
       position: absolute;
@@ -54,10 +88,10 @@
       z-index: 8;
     }
 
-    /* ওপরের লাইটিংয়ের নিচে প্রোফাইল কন্টেইনার: গোল ছবি + ছবির পর থেকে নাম পর্যন্ত গ্রে কার্ড */
+    /* ওপরের লাইটিংয়ের নিচে প্রোফাইল কন্টেইনার: ০.২৫ ইঞ্চি নিচে নামানো */
     .profile-header-box {
       position: absolute;
-      top: 52px;
+      top: calc(52px + 0.25in);
       left: 50%;
       transform: translateX(-50%);
       display: inline-flex;
@@ -212,6 +246,7 @@
       transform-origin: left center;
       -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 10%, black 90%, transparent 100%);
       mask-image: linear-gradient(to bottom, transparent 0%, black 10%, black 90%, transparent 100%);
+      z-index: 10;
     }
 
     /* কার্সর মাঝখানে রেখে লেখাগুলো ওপরে স্ক্রল করার ট্র্যাক */
@@ -301,6 +336,7 @@
 <body>
 
   <div class="stage" id="stage">
+    <div class="body-camera-flash" id="bodyCameraFlash"></div>
     <div class="top-lighting"></div>
 
     <!-- ওপরের লাইটিংয়ের নিচে গোল সার্কেল ছবি + ছবির পর থেকে নাম পর্যন্ত ছোট গ্রে কার্ড -->
@@ -529,6 +565,7 @@
     const START_LINE_INDEX = 4;
     const END_LINE_INDEX = 19;
 
+    const stageEl = document.getElementById("stage");
     const trackEl = document.getElementById("lyricsTrack");
     const viewportEl = document.getElementById("viewport");
     const songEl = document.getElementById("bgSong");
@@ -539,19 +576,23 @@
 
     function fireSingleFlash() {
       profileHeaderBox.classList.remove("flash-pulse");
+      stageEl.classList.remove("body-flash-active");
       void profileHeaderBox.offsetWidth;
+      void stageEl.offsetWidth;
       profileHeaderBox.classList.add("flash-pulse");
+      stageEl.classList.add("body-flash-active");
     }
 
     function startProfileBadgeTimeline() {
       profileHeaderBox.classList.remove("animate-badge", "flash-pulse");
+      stageEl.classList.remove("body-flash-active");
       void profileHeaderBox.offsetWidth;
       profileHeaderBox.classList.add("animate-badge");
 
       clearTimeout(initialFlashTimeoutId);
       clearInterval(flashIntervalId);
 
-      // ৫ সেকেন্ড পর প্রথমবার ফ্ল্যাশ হবে, তারপর প্রতি ৫ সেকেন্ড পর একবার করে হবে
+      // ৫ সেকেন্ড পর প্রথমবার ফ্ল্যাশ ও ক্যামেরা ফ্লিকার হবে, তারপর প্রতি ৫ সেকেন্ড পর একবার করে হবে
       initialFlashTimeoutId = setTimeout(() => {
         fireSingleFlash();
         flashIntervalId = setInterval(() => {
@@ -721,7 +762,7 @@
       }
     }
 
-    document.getElementById("stage").addEventListener("click", togglePlayPause);
+    stageEl.addEventListener("click", togglePlayPause);
 
     songEl.addEventListener("ended", () => {
       pauseProfileBadgeTimeline();
