@@ -225,7 +225,7 @@
       transition: transform 0.22s linear;
     }
 
-    /* নিচের/অপেক্ষমাণ লাইনগুলো ৫০% অপাসিটিতে থাকবে */
+    /* নিচের/অপেক্ষমাণ সব লাইনের কালার ও কালি ১০০% উজ্জ্বল থাকবে */
     .lyric-line {
       --bar-color: #16a34a;
       white-space: nowrap;
@@ -236,16 +236,15 @@
       padding-left: 11px;
       border-left: 4px solid var(--bar-color);
       border-radius: 1px;
-      opacity: 0.5;
-      filter: saturate(0.8);
-      transition: opacity 0.22s ease, filter 0.22s ease, border-color 0.22s ease;
+      opacity: 1;
+      filter: saturate(1.2);
+      transition: filter 0.22s ease, border-color 0.22s ease;
     }
 
-    /* কার্সর টাইপ করলে সক্রিয় বা টাইপ হয়ে যাওয়া লাইন ১০০% অপাসিটিতে দেখাবে */
     .lyric-line.is-typing,
     .lyric-line.is-done {
       opacity: 1;
-      filter: saturate(1.15);
+      filter: saturate(1.25);
     }
 
     .bar-green  { --bar-color: #16a34a; }
@@ -256,13 +255,14 @@
     .bar-teal   { --bar-color: #0d9488; }
     .bar-gold   { --bar-color: #ca8a04; }
 
-    /* এখনো টাইপ না হওয়া অংশ ৫০% অপাসিটি */
+    /* টাইপ হওয়ার আগ পর্যন্ত নিচের লেখাগুলো ১০০% কালি/রঙে উজ্জ্বল থাকবে */
     .untyped {
-      opacity: 0.5;
-      filter: saturate(0.85);
+      opacity: 1;
+      filter: saturate(1.2);
+      text-shadow: 0 1px 2px rgba(255, 255, 255, 0.25);
     }
 
-    /* টাইপিং হয়ে যাওয়া লেখাগুলোর কালার সাদা ও বোল্ড হবে */
+    /* কার্সর দিয়ে টাইপিং হয়ে গেলে লেখাগুলো সাদা ও বোল্ড হয়ে ওপরে উঠবে */
     .typed {
       color: #ffffff !important;
       font-weight: 800;
@@ -347,7 +347,7 @@
     ];
 
     const lyricLinesData = [
-      // ওপরের অংশ ভরা রাখার জন্য প্রি-লাইন (index 0 - 3) রাখা হলো
+      // ওপরের অংশ ভরা রাখার জন্য প্রি-লাইন (index 0 - 3)
       [
         { text: "</ ", cls: "sh-purple" },
         { text: "Ore ", cls: "sh-red" },
