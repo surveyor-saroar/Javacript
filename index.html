@@ -40,34 +40,41 @@
       cursor: pointer;
     }
 
-    /* দাঁড়িয়ে থাকা লোকটির ফুল বডিতে ৫ সেকেন্ড পরপর সাদা ক্যামেরা ফ্ল্যাশ ফ্লিকার ওভারলে */
-    .body-camera-flash {
+    /* পুরো সিন নয়, শুধু দাঁড়িয়ে থাকা লোকটির বডি এরিয়ায় ফোকাসড সাদা ফ্ল্যাশ ফ্লিকার */
+    .subject-flash-layer {
       position: absolute;
-      inset: 0;
+      top: 22%;
+      left: 44%;
+      width: 40%;
+      height: 58%;
+      border-radius: 46% 46% 26% 26%;
       background:
-        radial-gradient(ellipse at 64% 48%, rgba(255, 255, 255, 0.92) 0%, rgba(255, 255, 255, 0.58) 38%, rgba(255, 255, 255, 0.16) 72%, transparent 100%);
+        radial-gradient(ellipse at 50% 42%, rgba(255, 255, 255, 0.98) 0%, rgba(255, 255, 255, 0.85) 48%, rgba(255, 255, 255, 0.25) 75%, transparent 100%);
+      filter: blur(4px) contrast(1.25);
+      -webkit-mask-image: radial-gradient(ellipse at 50% 48%, #000 52%, rgba(0, 0, 0, 0.35) 78%, transparent 100%);
+      mask-image: radial-gradient(ellipse at 50% 48%, #000 52%, rgba(0, 0, 0, 0.35) 78%, transparent 100%);
       opacity: 0;
       pointer-events: none;
       mix-blend-mode: screen;
       z-index: 5;
     }
 
-    .stage.body-flash-active .body-camera-flash {
-      animation: cameraBodyFlashFlicker 0.42s ease-out forwards;
+    .stage.subject-flash-active .subject-flash-layer {
+      animation: subjectFlashCut 0.26s steps(1, end) forwards;
     }
 
-    @keyframes cameraBodyFlashFlicker {
+    @keyframes subjectFlashCut {
       0% {
         opacity: 0;
       }
-      18% {
-        opacity: 0.96;
+      15% {
+        opacity: 1;
       }
-      38% {
-        opacity: 0.28;
+      45% {
+        opacity: 0.2;
       }
-      62% {
-        opacity: 0.88;
+      70% {
+        opacity: 0.95;
       }
       100% {
         opacity: 0;
@@ -336,7 +343,8 @@
 <body>
 
   <div class="stage" id="stage">
-    <div class="body-camera-flash" id="bodyCameraFlash"></div>
+    <!-- শুধু দাঁড়িয়ে থাকা লোকটির বডি এরিয়ায় ফোকাসড সাদা ফ্ল্যাশ -->
+    <div class="subject-flash-layer" id="subjectFlashLayer"></div>
     <div class="top-lighting"></div>
 
     <!-- ওপরের লাইটিংয়ের নিচে গোল সার্কেল ছবি + ছবির পর থেকে নাম পর্যন্ত ছোট গ্রে কার্ড -->
@@ -571,28 +579,86 @@
     const songEl = document.getElementById("bgSong");
     const profileHeaderBox = document.getElementById("profileHeaderBox");
 
+    let audioCtx = null;
+
+    function playCameraFlashSound() {
+      try {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) return;
+        if (!audioCtx) {
+          audioCtx = new AudioContextClass();
+        }
+        if (audioCtx.state === "suspended") {
+          audioCtx.resume();
+        }
+
+        const now = audioCtx.currentTime;
+
+        // ১. ক্যামেরা ফ্ল্যাশ/শাটারের তীক্ষ্ণ নয়েজ বার্স্ট
+        const bufferSize = Math.floor(audioCtx.sampleRate * 0.09);
+        const noiseBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+        const data = noiseBuffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.25));
+        }
+
+        const noiseSource = audioCtx.createBufferSource();
+        noiseSource.buffer = noiseBuffer;
+
+        const bandpass = audioCtx.createBiquadFilter();
+        bandpass.type = "bandpass";
+        bandpass.frequency.setValueAtTime(2400, now);
+        bandpass.Q.setValueAtTime(1.4, now);
+
+        const noiseGain = audioCtx.createGain();
+        noiseGain.gain.setValueAtTime(0.32, now);
+        noiseGain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+
+        noiseSource.connect(bandpass);
+        bandpass.connect(noiseGain);
+        noiseGain.connect(audioCtx.destination);
+        noiseSource.start(now);
+
+        // ২. ফ্ল্যাশ পাঞ্চ/টোন ইফেক্ট
+        const osc = audioCtx.createOscillator();
+        const oscGain = audioCtx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(520, now);
+        osc.frequency.exponentialRampToValueAtTime(110, now + 0.085);
+
+        oscGain.gain.setValueAtTime(0.18, now);
+        oscGain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+
+        osc.connect(oscGain);
+        oscGain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.095);
+      } catch (_) {}
+    }
+
     let flashIntervalId = null;
     let initialFlashTimeoutId = null;
 
     function fireSingleFlash() {
       profileHeaderBox.classList.remove("flash-pulse");
-      stageEl.classList.remove("body-flash-active");
+      stageEl.classList.remove("subject-flash-active");
       void profileHeaderBox.offsetWidth;
       void stageEl.offsetWidth;
       profileHeaderBox.classList.add("flash-pulse");
-      stageEl.classList.add("body-flash-active");
+      stageEl.classList.add("subject-flash-active");
+      playCameraFlashSound();
     }
 
     function startProfileBadgeTimeline() {
       profileHeaderBox.classList.remove("animate-badge", "flash-pulse");
-      stageEl.classList.remove("body-flash-active");
+      stageEl.classList.remove("subject-flash-active");
       void profileHeaderBox.offsetWidth;
       profileHeaderBox.classList.add("animate-badge");
 
       clearTimeout(initialFlashTimeoutId);
       clearInterval(flashIntervalId);
 
-      // ৫ সেকেন্ড পর প্রথমবার ফ্ল্যাশ ও ক্যামেরা ফ্লিকার হবে, তারপর প্রতি ৫ সেকেন্ড পর একবার করে হবে
+      // ৫ সেকেন্ড পর প্রথমবার ফ্ল্যাশ ও সাউন্ড হবে, তারপর প্রতি ৫ সেকেন্ড পর একবার করে হবে
       initialFlashTimeoutId = setTimeout(() => {
         fireSingleFlash();
         flashIntervalId = setInterval(() => {
