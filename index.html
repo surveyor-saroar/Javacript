@@ -40,41 +40,69 @@
       cursor: pointer;
     }
 
-    /* পুরো সিন নয়, শুধু দাঁড়িয়ে থাকা লোকটির বডি এরিয়ায় ফোকাসড সাদা ফ্ল্যাশ ফ্লিকার */
-    .subject-flash-layer {
+    /* hasanpic: ব্যাকগ্রাউন্ডের সাথে হুবহু একই জায়গায় লকড (কোনো ডিসপ্লেসমেন্ট ছাড়া) */
+    .hasanpic-wrap {
       position: absolute;
-      top: 22%;
-      left: 44%;
-      width: 40%;
-      height: 58%;
-      border-radius: 46% 46% 26% 26%;
-      background:
-        radial-gradient(ellipse at 50% 42%, rgba(255, 255, 255, 0.98) 0%, rgba(255, 255, 255, 0.85) 48%, rgba(255, 255, 255, 0.25) 75%, transparent 100%);
-      filter: blur(4px) contrast(1.25);
-      -webkit-mask-image: radial-gradient(ellipse at 50% 48%, #000 52%, rgba(0, 0, 0, 0.35) 78%, transparent 100%);
-      mask-image: radial-gradient(ellipse at 50% 48%, #000 52%, rgba(0, 0, 0, 0.35) 78%, transparent 100%);
-      opacity: 0;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      transform: none;
       pointer-events: none;
-      mix-blend-mode: screen;
-      z-index: 5;
+      z-index: 4;
     }
 
-    .stage.subject-flash-active .subject-flash-layer {
-      animation: subjectFlashCut 0.26s steps(1, end) forwards;
+    .hasanpic-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      transform: none;
+      display: block;
     }
 
-    @keyframes subjectFlashCut {
+    /* নমুনা ভিডিওর মতো সাবজেক্টের অবয়বজুড়ে তীব্র সাদা ফ্ল্যাশ ফ্লিকার ওভারলে */
+    .hasanpic-flash-overlay {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      background: #ffffff;
+      opacity: 0;
+      transform: none;
+      -webkit-mask-image: url('hasanpic.png'), url('hasanpic.jpg'), url('hasanpic.jpeg'), url('hasanpic.webp'), url('hasanpic');
+      mask-image: url('hasanpic.png'), url('hasanpic.jpg'), url('hasanpic.jpeg'), url('hasanpic.webp'), url('hasanpic');
+      -webkit-mask-size: cover;
+      mask-size: cover;
+      -webkit-mask-position: center;
+      mask-position: center;
+      -webkit-mask-repeat: no-repeat;
+      mask-repeat: no-repeat;
+    }
+
+    .stage.hasanpic-flashing .hasanpic-flash-overlay {
+      animation: subjectSolidWhiteFlicker 0.24s steps(1, end) forwards;
+    }
+
+    @keyframes subjectSolidWhiteFlicker {
       0% {
         opacity: 0;
       }
-      15% {
+      12% {
         opacity: 1;
       }
-      45% {
-        opacity: 0.2;
+      32% {
+        opacity: 0;
       }
-      70% {
-        opacity: 0.95;
+      50% {
+        opacity: 0.98;
+      }
+      72% {
+        opacity: 0.12;
+      }
+      86% {
+        opacity: 0.92;
       }
       100% {
         opacity: 0;
@@ -343,8 +371,17 @@
 <body>
 
   <div class="stage" id="stage">
-    <!-- শুধু দাঁড়িয়ে থাকা লোকটির বডি এরিয়ায় ফোকাসড সাদা ফ্ল্যাশ -->
-    <div class="subject-flash-layer" id="subjectFlashLayer"></div>
+    <!-- hasanpic ছবি ও সাবজেক্টের ওপর সাদা ফ্ল্যাশ ফ্লিকার লেয়ার -->
+    <div class="hasanpic-wrap" id="hasanpicWrap">
+      <img
+        id="hasanpicImg"
+        class="hasanpic-img"
+        src="hasanpic.png"
+        alt="hasanpic"
+      />
+      <div class="hasanpic-flash-overlay" id="hasanpicFlashOverlay"></div>
+    </div>
+
     <div class="top-lighting"></div>
 
     <!-- ওপরের লাইটিংয়ের নিচে গোল সার্কেল ছবি + ছবির পর থেকে নাম পর্যন্ত ছোট গ্রে কার্ড -->
@@ -574,10 +611,24 @@
     const END_LINE_INDEX = 19;
 
     const stageEl = document.getElementById("stage");
+    const hasanpicWrap = document.getElementById("hasanpicWrap");
+    const hasanpicImg = document.getElementById("hasanpicImg");
     const trackEl = document.getElementById("lyricsTrack");
     const viewportEl = document.getElementById("viewport");
     const songEl = document.getElementById("bgSong");
     const profileHeaderBox = document.getElementById("profileHeaderBox");
+
+    const hasanpicCandidates = ["hasanpic.png", "hasanpic.jpg", "hasanpic.jpeg", "hasanpic.webp", "hasanpic"];
+    let candidateIdx = 0;
+
+    hasanpicImg.addEventListener("error", () => {
+      candidateIdx++;
+      if (candidateIdx < hasanpicCandidates.length) {
+        hasanpicImg.src = hasanpicCandidates[candidateIdx];
+      } else {
+        hasanpicWrap.style.display = "none";
+      }
+    });
 
     let audioCtx = null;
 
@@ -594,7 +645,6 @@
 
         const now = audioCtx.currentTime;
 
-        // ১. ক্যামেরা ফ্ল্যাশ/শাটারের তীক্ষ্ণ নয়েজ বার্স্ট
         const bufferSize = Math.floor(audioCtx.sampleRate * 0.09);
         const noiseBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
         const data = noiseBuffer.getChannelData(0);
@@ -619,7 +669,6 @@
         noiseGain.connect(audioCtx.destination);
         noiseSource.start(now);
 
-        // ২. ফ্ল্যাশ পাঞ্চ/টোন ইফেক্ট
         const osc = audioCtx.createOscillator();
         const oscGain = audioCtx.createGain();
         osc.type = "triangle";
@@ -641,24 +690,23 @@
 
     function fireSingleFlash() {
       profileHeaderBox.classList.remove("flash-pulse");
-      stageEl.classList.remove("subject-flash-active");
+      stageEl.classList.remove("hasanpic-flashing");
       void profileHeaderBox.offsetWidth;
       void stageEl.offsetWidth;
       profileHeaderBox.classList.add("flash-pulse");
-      stageEl.classList.add("subject-flash-active");
+      stageEl.classList.add("hasanpic-flashing");
       playCameraFlashSound();
     }
 
     function startProfileBadgeTimeline() {
       profileHeaderBox.classList.remove("animate-badge", "flash-pulse");
-      stageEl.classList.remove("subject-flash-active");
+      stageEl.classList.remove("hasanpic-flashing");
       void profileHeaderBox.offsetWidth;
       profileHeaderBox.classList.add("animate-badge");
 
       clearTimeout(initialFlashTimeoutId);
       clearInterval(flashIntervalId);
 
-      // ৫ সেকেন্ড পর প্রথমবার ফ্ল্যাশ ও সাউন্ড হবে, তারপর প্রতি ৫ সেকেন্ড পর একবার করে হবে
       initialFlashTimeoutId = setTimeout(() => {
         fireSingleFlash();
         flashIntervalId = setInterval(() => {
