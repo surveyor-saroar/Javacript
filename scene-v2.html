@@ -24,87 +24,30 @@
       font-family: 'Fira Code', Consolas, Monaco, monospace;
     }
 
-    /* মাঝখানে 9:16 ভার্টিক্যাল ক্যানভাস (বর্ডার ছাড়া) */
+    /* মাঝখানে ৯:১৬ ভার্টিক্যাল ক্যানভাস (বর্ডার ছাড়া) */
     .stage {
       position: relative;
       height: 100vh;
       aspect-ratio: 9 / 16;
       max-width: 100vw;
-      background-image: url('hasan.jpg'), url('Hasan.jpg'), url('hasan.png'), url('hasan');
-      background-size: cover;
-      background-position: center;
-      background-repeat: no-repeat;
+      background-color: #0b0f19;
       overflow: hidden;
       perspective: 620px;
       perspective-origin: 82% 44%;
       cursor: pointer;
     }
 
-    /* hasanpic: ৫০% ছোট করে ডান থেকে বামে ও নিচ থেকে 0.25in ওপরে প্লেসড */
-    .hasanpic-wrap {
-      position: absolute;
-      right: 0.25in;
-      bottom: 0.25in;
-      width: 50%;
-      height: 50%;
-      pointer-events: none;
-      z-index: 4;
-    }
-
-    .hasanpic-img {
+    /* ৯:১৬ ব্যাকগ্রাউন্ড ভিডিও */
+    .bg-video {
       position: absolute;
       inset: 0;
       width: 100%;
       height: 100%;
-      object-fit: contain;
-      object-position: right bottom;
+      object-fit: cover;
+      object-position: center;
       display: block;
-    }
-
-    /* hasanpic-এর ওপর সাদা ফ্ল্যাশ ফ্লিকার ওভারলে */
-    .hasanpic-flash-overlay {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      background: #ffffff;
-      opacity: 0;
-      -webkit-mask-image: url('hasanpic.png'), url('hasanpic.jpg'), url('hasanpic.jpeg'), url('hasanpic.webp'), url('hasanpic');
-      mask-image: url('hasanpic.png'), url('hasanpic.jpg'), url('hasanpic.jpeg'), url('hasanpic.webp'), url('hasanpic');
-      -webkit-mask-size: contain;
-      mask-size: contain;
-      -webkit-mask-position: right bottom;
-      mask-position: right bottom;
-      -webkit-mask-repeat: no-repeat;
-      mask-repeat: no-repeat;
-    }
-
-    .stage.hasanpic-flashing .hasanpic-flash-overlay {
-      animation: subjectSolidWhiteFlicker 0.24s steps(1, end) forwards;
-    }
-
-    @keyframes subjectSolidWhiteFlicker {
-      0% {
-        opacity: 0;
-      }
-      12% {
-        opacity: 1;
-      }
-      32% {
-        opacity: 0;
-      }
-      50% {
-        opacity: 0.98;
-      }
-      72% {
-        opacity: 0.12;
-      }
-      86% {
-        opacity: 0.92;
-      }
-      100% {
-        opacity: 0;
-      }
+      z-index: 1;
+      pointer-events: none;
     }
 
     /* ওপরের লাইটিং প্রভাব */
@@ -364,21 +307,73 @@
       0%, 49% { opacity: 1; }
       50%, 100% { opacity: 0; }
     }
+
+    /* মাউস ক্লিক কন্ট্রোল ও অডিও/ভিডিও ফাইল সিলেকশন বাটন (হোভার করলে বা পজ থাকলে দেখা যাবে) */
+    .control-hud {
+      position: absolute;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(15, 23, 42, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      backdrop-filter: blur(6px);
+      padding: 5px 10px;
+      border-radius: 999px;
+      z-index: 30;
+      opacity: 1;
+      transition: opacity 0.3s ease;
+      white-space: nowrap;
+    }
+
+    .stage.is-playing .control-hud {
+      opacity: 0;
+    }
+
+    .stage.is-playing:hover .control-hud {
+      opacity: 1;
+    }
+
+    .hud-btn {
+      background: rgba(255, 255, 255, 0.14);
+      color: #f8fafc;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 999px;
+      padding: 3px 9px;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .hud-btn:hover {
+      background: rgba(34, 211, 238, 0.32);
+      border-color: #22d3ee;
+    }
+
+    .hud-status {
+      color: #cbd5e1;
+      font-size: 10.5px;
+      padding: 0 3px;
+    }
   </style>
 </head>
 <body>
 
-  <div class="stage" id="stage">
-    <!-- hasanpic ছবি ও সাবজেক্টের ওপর সাদা ফ্ল্যাশ ফ্লিকার লেয়ার -->
-    <div class="hasanpic-wrap" id="hasanpicWrap">
-      <img
-        id="hasanpicImg"
-        class="hasanpic-img"
-        src="hasanpic.png"
-        alt="hasanpic"
-      />
-      <div class="hasanpic-flash-overlay" id="hasanpicFlashOverlay"></div>
-    </div>
+  <div class="stage" id="stage" title="Click anywhere to Play / Pause | Right-click or use buttons below to adjust">
+    <!-- ৯:১৬ ব্যাকগ্রাউন্ড ভিডিও -->
+    <video
+      id="bgVideo"
+      class="bg-video"
+      src="Javavideo.mp4"
+      muted
+      loop
+      playsinline
+      preload="auto"
+    ></video>
 
     <div class="top-lighting"></div>
 
@@ -408,9 +403,26 @@
     <div class="wall-code-viewport" id="viewport">
       <div class="lyrics-track" id="lyricsTrack"></div>
     </div>
+
+    <!-- মাউস ক্লিক কন্ট্রোল ও ফাইল লোড/রিস্টার্ট বাটন -->
+    <div class="control-hud" id="controlHud">
+      <button type="button" class="hud-btn" id="playPauseBtn">▶ Play</button>
+      <button type="button" class="hud-btn" id="restartBtn" title="Restart from beginning">↺</button>
+      <button type="button" class="hud-btn" id="pickAudioBtn" title="Select chalresong.mp3 manually if blocked">🎵 Audio</button>
+      <button type="button" class="hud-btn" id="pickVideoBtn" title="Select Javavideo.mp4 manually if needed">🎬 Video</button>
+      <span class="hud-status" id="hudStatus">Click screen</span>
+    </div>
   </div>
 
-  <audio id="bgSong" src="hasanaudio.mp3" preload="auto"></audio>
+  <!-- হিডেন ফাইল ইনপুট (অডিও বা ভিডিও ফাইল ব্রাউজারে না পেলে সরাসরি মাউস ক্লিকে সিলেক্ট করার জন্য) -->
+  <input type="file" id="audioFileInput" accept="audio/*" style="display:none" />
+  <input type="file" id="videoFileInput" accept="video/*" style="display:none" />
+
+  <audio id="bgSong" preload="auto">
+    <source src="chalresong.mp3" type="audio/mpeg" />
+    <source src="./chalresong.mp3" type="audio/mp3" />
+    <source src="chalresong.MP3" type="audio/mpeg" />
+  </audio>
 
   <script>
     const TYPING_SPEED_MULTIPLIER = 1.05;
@@ -609,23 +621,30 @@
     const END_LINE_INDEX = 19;
 
     const stageEl = document.getElementById("stage");
-    const hasanpicWrap = document.getElementById("hasanpicWrap");
-    const hasanpicImg = document.getElementById("hasanpicImg");
+    const bgVideoEl = document.getElementById("bgVideo");
     const trackEl = document.getElementById("lyricsTrack");
     const viewportEl = document.getElementById("viewport");
     const songEl = document.getElementById("bgSong");
     const profileHeaderBox = document.getElementById("profileHeaderBox");
 
-    const hasanpicCandidates = ["hasanpic.png", "hasanpic.jpg", "hasanpic.jpeg", "hasanpic.webp", "hasanpic"];
-    let candidateIdx = 0;
+    const controlHud = document.getElementById("controlHud");
+    const playPauseBtn = document.getElementById("playPauseBtn");
+    const restartBtn = document.getElementById("restartBtn");
+    const pickAudioBtn = document.getElementById("pickAudioBtn");
+    const pickVideoBtn = document.getElementById("pickVideoBtn");
+    const hudStatus = document.getElementById("hudStatus");
+    const audioFileInput = document.getElementById("audioFileInput");
+    const videoFileInput = document.getElementById("videoFileInput");
 
-    hasanpicImg.addEventListener("error", () => {
-      candidateIdx++;
-      if (candidateIdx < hasanpicCandidates.length) {
-        hasanpicImg.src = hasanpicCandidates[candidateIdx];
-      } else {
-        hasanpicWrap.style.display = "none";
-      }
+    songEl.muted = false;
+    songEl.volume = 1.0;
+
+    songEl.addEventListener("loadedmetadata", () => {
+      hudStatus.textContent = `Audio ready (${Math.round(songEl.duration)}s)`;
+    });
+
+    songEl.addEventListener("error", () => {
+      hudStatus.textContent = "Click '🎵 Audio' to load mp3";
     });
 
     let audioCtx = null;
@@ -688,17 +707,13 @@
 
     function fireSingleFlash() {
       profileHeaderBox.classList.remove("flash-pulse");
-      stageEl.classList.remove("hasanpic-flashing");
       void profileHeaderBox.offsetWidth;
-      void stageEl.offsetWidth;
       profileHeaderBox.classList.add("flash-pulse");
-      stageEl.classList.add("hasanpic-flashing");
       playCameraFlashSound();
     }
 
     function startProfileBadgeTimeline() {
       profileHeaderBox.classList.remove("animate-badge", "flash-pulse");
-      stageEl.classList.remove("hasanpic-flashing");
       void profileHeaderBox.offsetWidth;
       profileHeaderBox.classList.add("animate-badge");
 
@@ -708,7 +723,7 @@
       initialFlashTimeoutId = setTimeout(() => {
         fireSingleFlash();
         flashIntervalId = setInterval(() => {
-          if (!songEl.paused && !songEl.ended) {
+          if (isPlayingState) {
             fireSingleFlash();
           }
         }, 5000);
@@ -803,10 +818,25 @@
 
     let rafId = null;
     let hasStartedBadgeOnce = false;
+    let isPlayingState = false;
+    let fallbackStartTime = 0;
+    let fallbackElapsedBeforePause = 0;
+    let usingFallbackTimer = false;
 
-    function syncWithAudio() {
-      const duration = songEl.duration && isFinite(songEl.duration) ? songEl.duration : 41.5;
-      const rawProgress = Math.min(1, Math.max(0, songEl.currentTime / duration));
+    function getCurrentPlaybackTime() {
+      if (!usingFallbackTimer && songEl.readyState >= 1 && !songEl.paused) {
+        return songEl.currentTime;
+      }
+      if (isPlayingState) {
+        return fallbackElapsedBeforePause + (performance.now() - fallbackStartTime) / 1000;
+      }
+      return fallbackElapsedBeforePause;
+    }
+
+    function syncProgress() {
+      const duration = songEl.duration && isFinite(songEl.duration) && songEl.duration > 0 ? songEl.duration : 41.5;
+      const currentTime = getCurrentPlaybackTime();
+      const rawProgress = Math.min(1, Math.max(0, currentTime / duration));
       const adjustedProgress = Math.min(1, rawProgress * TYPING_SPEED_MULTIPLIER);
       const targetTypedChars = Math.floor(adjustedProgress * totalSongChars);
 
@@ -836,49 +866,162 @@
         renderLines(-1);
         keepCursorCentered(END_LINE_INDEX);
         pauseProfileBadgeTimeline();
+        if (usingFallbackTimer) {
+          stopPlayback(true);
+        }
         return;
       }
 
       renderLines(currentActiveLine);
       keepCursorCentered(currentActiveLine);
 
-      if (!songEl.paused) {
-        rafId = requestAnimationFrame(syncWithAudio);
+      if (isPlayingState) {
+        rafId = requestAnimationFrame(syncProgress);
       }
+    }
+
+    function startPlayback() {
+      if (songEl.ended || getCurrentPlaybackTime() >= (songEl.duration || 41.5)) {
+        resetPlayback();
+      }
+
+      isPlayingState = true;
+      stageEl.classList.add("is-playing");
+      playPauseBtn.textContent = "⏸ Pause";
+      bgVideoEl.play().catch(() => {});
+
+      songEl.muted = false;
+      songEl.volume = 1.0;
+
+      const playPromise = songEl.play();
+      if (playPromise !== undefined) {
+        playPromise.then(() => {
+          usingFallbackTimer = false;
+          hudStatus.textContent = "Playing";
+        }).catch(() => {
+          // অডিও ফাইল ব্রাউজারে লোড না হলে অ্যানিমেশন যাতে থেমে না থাকে তাই ফলব্যাক টাইমার চলবে
+          usingFallbackTimer = true;
+          fallbackStartTime = performance.now();
+          hudStatus.textContent = "No mp3 found (Click 🎵 Audio)";
+        });
+      }
+
+      if (!hasStartedBadgeOnce || getCurrentPlaybackTime() < 0.5) {
+        hasStartedBadgeOnce = true;
+        startProfileBadgeTimeline();
+      } else {
+        flashIntervalId = setInterval(() => {
+          if (isPlayingState) {
+            fireSingleFlash();
+          }
+        }, 5000);
+      }
+
+      cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(syncProgress);
+    }
+
+    function stopPlayback(isEnded = false) {
+      if (isPlayingState && usingFallbackTimer) {
+        fallbackElapsedBeforePause += (performance.now() - fallbackStartTime) / 1000;
+      }
+      isPlayingState = false;
+      stageEl.classList.remove("is-playing");
+      playPauseBtn.textContent = "▶ Play";
+      songEl.pause();
+      bgVideoEl.pause();
+      pauseProfileBadgeTimeline();
+      cancelAnimationFrame(rafId);
+      if (!isEnded) {
+        hudStatus.textContent = "Paused";
+      }
+    }
+
+    function resetPlayback() {
+      stopPlayback(false);
+      songEl.currentTime = 0;
+      bgVideoEl.currentTime = 0;
+      fallbackElapsedBeforePause = 0;
+      hasStartedBadgeOnce = false;
+      profileHeaderBox.classList.remove("animate-badge", "flash-pulse");
+      for (let i = START_LINE_INDEX; i <= END_LINE_INDEX; i++) {
+        lineObjects[i].charIndex = 0;
+      }
+      renderLines(START_LINE_INDEX);
+      keepCursorCentered(START_LINE_INDEX);
+      hudStatus.textContent = "Reset";
     }
 
     function togglePlayPause() {
-      if (songEl.ended) {
-        songEl.currentTime = 0;
-        hasStartedBadgeOnce = false;
-      }
-      if (songEl.paused) {
-        songEl.play().then(() => {
-          if (!hasStartedBadgeOnce || songEl.currentTime < 0.5) {
-            hasStartedBadgeOnce = true;
-            startProfileBadgeTimeline();
-          } else {
-            flashIntervalId = setInterval(() => {
-              if (!songEl.paused && !songEl.ended) {
-                fireSingleFlash();
-              }
-            }, 5000);
-          }
-          cancelAnimationFrame(rafId);
-          rafId = requestAnimationFrame(syncWithAudio);
-        }).catch(() => {});
+      if (!isPlayingState) {
+        startPlayback();
       } else {
-        songEl.pause();
-        pauseProfileBadgeTimeline();
-        cancelAnimationFrame(rafId);
+        stopPlayback(false);
       }
     }
 
-    stageEl.addEventListener("click", togglePlayPause);
+    // স্ক্রিনের যেকোনো জায়গায় মাউস ক্লিক করলে প্লে/পজ হবে
+    stageEl.addEventListener("click", (e) => {
+      if (controlHud.contains(e.target)) return;
+      togglePlayPause();
+    });
+
+    // রাইট-ক্লিক করলে শুরু থেকে রিস্টার্ট হবে
+    stageEl.addEventListener("contextmenu", (e) => {
+      e.preventDefault();
+      resetPlayback();
+      startPlayback();
+    });
+
+    playPauseBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      togglePlayPause();
+    });
+
+    restartBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      resetPlayback();
+      startPlayback();
+    });
+
+    // মাউস ক্লিকে সরাসরি chalresong.mp3 ফাইল লোড করার সুবিধা
+    pickAudioBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      audioFileInput.click();
+    });
+
+    audioFileInput.addEventListener("change", (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const url = URL.createObjectURL(file);
+      songEl.src = url;
+      songEl.load();
+      usingFallbackTimer = false;
+      hudStatus.textContent = file.name;
+      resetPlayback();
+      startPlayback();
+    });
+
+    // মাউস ক্লিকে সরাসরি Javavideo.mp4 ফাইল লোড করার সুবিধা
+    pickVideoBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      videoFileInput.click();
+    });
+
+    videoFileInput.addEventListener("change", (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const url = URL.createObjectURL(file);
+      bgVideoEl.src = url;
+      bgVideoEl.load();
+      if (isPlayingState) {
+        bgVideoEl.play().catch(() => {});
+      }
+    });
 
     songEl.addEventListener("ended", () => {
-      pauseProfileBadgeTimeline();
-      cancelAnimationFrame(rafId);
+      stopPlayback(true);
+      hudStatus.textContent = "Finished";
       for (let i = START_LINE_INDEX; i <= END_LINE_INDEX; i++) {
         lineObjects[i].charIndex = lineObjects[i].fullText.length;
       }
